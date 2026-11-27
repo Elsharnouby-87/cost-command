@@ -28,7 +28,9 @@ function math({left,right}) {
       const part=token.trim();
       if (!part) return '';
       if (/^[+×−()]$/.test(part)) return `<mo>${part}</mo>`;
-      if (/^\d+$/.test(part)) return `<mn>${part}</mn>`;
+      if (/^\d+(?:[,.]\d+)*$/.test(part)) return `<mn>${part}</mn>`;
+      const product=part.match(/^(\d+(?:[,.]\d+)*)([A-Za-z])$/);
+      if (product) return `<mn>${product[1]}</mn><mi>${product[2]}</mi>`;
       if (/^[a-zA-Zσ]$/.test(part)) return `<mi>${part}</mi>`;
       if (/^[XY][ₕₗ]$/.test(part)) return `<msub><mi>${part[0]}</mi><mi>${part[1]==='ₕ'?'h':'l'}</mi></msub>`;
       if (/^[a-zA-Z]{2}$/.test(part)&&left==='Y') return [...part].map(symbol=>`<mi>${symbol}</mi>`).join('');
@@ -51,13 +53,32 @@ function renderBlock(block) {
   }
 }
 
+function topicGroups(module) {
+  if (!module.topicGroups) return [{title:'',topics:module.topics}];
+  const starts=module.topicGroups.map(group=>module.topics.findIndex(topic=>topic.id===group.from));
+  return module.topicGroups.map((group,i)=>({title:group.title,topics:module.topics.slice(starts[i],starts[i+1])}));
+}
+
 function topicSelect(module,active){
-  return `<label class="mobile-topics"><span>Topic</span><select id="topic-select"><option value="${module.id}">Module overview</option>${module.topics.map(t=>`<option value="${t.id}"${t.id===active?' selected':''}>${esc(t.title)}</option>`).join('')}</select></label>`;
+  const options=topicGroups(module).map(({title,topics})=>{
+    const list=topics.map(t=>`<option value="${t.id}"${t.id===active?' selected':''}>${esc(t.title)}</option>`).join('');
+    return title?`<optgroup label="${esc(title)}">${list}</optgroup>`:list;
+  }).join('');
+  return `<label class="mobile-topics"><span>Topic</span><select id="topic-select"><option value="${module.id}">Module overview</option>${options}</select></label>`;
 }
 
 function sidebar(module,active){
-  const links=[{id:module.id,title:'Overview'},...module.topics];
-  return `<aside class="topic-sidebar"><nav aria-label="Module ${module.number} topics"><p>Module ${module.number} topics</p>${links.map(t=>`<a href="#${t.id}"${t.id===active?' aria-current="page"':''}>${esc(t.title)}<span aria-hidden="true">›</span></a>`).join('')}</nav></aside>`;
+  const link=t=>`<a href="#${t.id}"${t.id===active?' aria-current="page"':''}>${esc(t.title)}<span aria-hidden="true">›</span></a>`;
+  const groups=topicGroups(module).map(({title,topics})=>
+    `${title?`<p class="sidebar-group">${esc(title)}</p>`:''}${topics.map(link).join('')}`).join('');
+  return `<aside class="topic-sidebar"><nav aria-label="Module ${module.number} topics"><p>Module ${module.number} topics</p>${link({id:module.id,title:'Overview'})}${groups}</nav></aside>`;
+}
+
+function overviewTopics(module) {
+  let index=0;
+  return topicGroups(module).map(({title,topics})=>`
+    ${title?`<h3>${esc(title)}</h3>`:''}
+    <ol start="${index+1}">${topics.map(t=>`<li><a href="#${t.id}"><span class="topic-index">${String(++index).padStart(2,'0')}</span><strong>${esc(t.title)}</strong>${arrow}</a></li>`).join('')}</ol>`).join('');
 }
 
 function moduleOverview(module) {
@@ -82,7 +103,7 @@ function moduleOverview(module) {
     ${topicSelect(module,module.id)}
     <div class="overview-content">
       <section class="module-map"><p class="section-label">${book} MODULE OVERVIEW</p><h2>Explore the module</h2><p class="module-summary">${esc(module.summary)}</p>
-        <ol>${module.topics.map((t,i)=>`<li><a href="#${t.id}"><span class="topic-index">${String(i+1).padStart(2,'0')}</span><strong>${esc(t.title)}</strong>${arrow}</a></li>`).join('')}</ol>
+        ${overviewTopics(module)}
       </section>
       <aside class="feature">
         <div class="feature-icon" aria-hidden="true">${'<svg viewBox="0 0 42 42" fill="none" stroke="currentColor" stroke-width="1.25"><path d="M8 34V8m0 26h26M12 29l7-8 6 3 8-13"/><circle cx="19" cy="21" r="2"/><circle cx="25" cy="24" r="2"/><circle cx="33" cy="11" r="2"/></svg>'}</div>
@@ -148,19 +169,27 @@ function route(focus=false) {
 
 const toolLabels={search:'Search the course',glossary:'Glossary',formula:'Formula reference'};
 const searchLabels={search:'Topic or keyword',glossary:'Find a term',formula:'Find an equation'};
-const searchable=topics.map(t=>({topic:t,content:[t.module.title,t.title,t.intro,t.takeaway,...t.blocks.map(b=>JSON.stringify(b))].join(' ').toLowerCase()}));
+const normalizeSearch=text=>text.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu,' ');
+const searchable=topics.map(t=>{
+  const terms=glossary.filter(([, ,id])=>id===t.id).map(([term])=>term);
+  const copy=[t.module.title,t.title,t.intro,t.takeaway,...t.blocks.map(b=>JSON.stringify(b)),...terms];
+  return {topic:t,content:normalizeSearch(copy.join(' '))};
+});
 let utilityMode='search';
-const matches=(source,query)=>query.every(word=>source.toLowerCase().includes(word));
+const matches=(source,query)=>{
+  const normalized=normalizeSearch(source);
+  return query.every(word=>normalized.includes(word));
+};
 
 function renderReferences() {
-  const words=search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const words=normalizeSearch(search.value).split(/\s+/).filter(Boolean);
   let entries;
   if (utilityMode==='glossary') {
     entries=glossary.filter(([term,def])=>matches(term+' '+def,words)).map(([term,def,id])=>`<li><a href="#${id}">${esc(term)}</a><p>${esc(def)}</p></li>`);
   } else if (utilityMode==='formula') {
     entries=formulas.filter(f=>matches([f.title,f.left,f.right,f.detail].join(' '),words)).map(f=>`<li><a href="#${f.topic.id}">${esc(f.title)}</a><div class="equation">${math(f)}</div><p>${esc(f.detail)}</p></li>`);
   } else {
-    entries=searchable.filter(entry=>matches(entry.content,words)).map(({topic})=>`<li><a href="#${topic.id}">${esc(topic.title)}</a><p>Module ${topic.module.number} · ${esc(topic.intro)}</p></li>`);
+    entries=searchable.filter(({content})=>words.every(word=>content.includes(word))).map(({topic})=>`<li><a href="#${topic.id}">${esc(topic.title)}</a><p>Module ${topic.module.number} · ${esc(topic.intro)}</p></li>`);
   }
   results.innerHTML=entries.length?`<ul>${entries.join('')}</ul>`:'<p>No results. Try a different term.</p>';
 }

@@ -19,4 +19,4 @@ GitHub Pages serves the root of `main` directly. Assets use relative URLs and le
 - `styles/` contains the shell, responsive layouts and lesson styling.
 - `assets/` contains the local branding and conceptual industrial scenes.
 
-The corporate logo is the original transparent header asset from [EPROM](https://eprom.com.eg/wp-content/uploads/2024/07/epromlogo-scaled.gif), converted to WebP. The industrial scenes are conceptual. The project is an independent study guide.
+The industrial scenes are conceptual. The project is an independent study guide.

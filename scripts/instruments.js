@@ -24,7 +24,7 @@ const calculatorSpecs={
     get:x=>{const r=labor(x);return r?metrics([['Worked hours',num(r.worked)+' h'],['Adjusted gross pay',usd(r.gross)],['Annual hourly-worker cost',usd(r.annual,2)],['Loaded worked-hour cost',usd(r.loaded,2)+'/h'],['Annual salaried-worker cost',usd(r.salaried,2)]]):null;}
   },
   equipment:{
-    title:'Excavation estimate calculator', description:'Course defaults with whole-day rental billing.',
+    title:'Excavation estimate calculator', description:'Course defaults for self-performed excavation. Billable days are rounded up from operating hours. The example includes no separate standby charge.',
     fields:equipmentFields,
     get:x=>{const r=equipment(x);return r?metrics([['Operating hours',num(r.hours)+' h'],['Billed days',num(r.days)],['Equipment cost',usd(r.cost,2)],['Cost per m³',usd(r.unit,2)]]):null;}
   },
@@ -200,7 +200,7 @@ const views={
   bids:()=>panel('Compare proposals on the same scope',stacked(bidRows.map(row=>({name:`Subcontractor ${row.label}`,parts:[
     {label:'Quoted work',value:row.quote,tone:'blue'},{label:'Cleanup and disposal',value:row.cleanup,tone:'teal'},{label:'Scissor lift',value:row.lift,tone:'gold'}
   ]})),50000,'Leveled quote amounts')+legend(bidLegend)
-   +tables(['Bid','Base quote','Cleanup','Lift','Leveled cost'],bidRows.map(r=>[r.label,usd(r.quote),r.cleanup?usd(r.cleanup):'Included',r.lift?usd(r.lift):'Included',usd(leveled(r))]),[2])),
+   +tables(['Bid','Base quote','Cleanup','Scissor lift','Leveled cost'],bidRows.map(r=>[r.label,usd(r.quote),r.cleanup?usd(r.cleanup):'Included',r.lift?usd(r.lift):'Included',usd(leveled(r))]),[2])),
   productivity:()=>panel('An eight-hour shift, unpacked',`<div data-productivity>
     <label>Productive hours <input type="range" min="6.5" max="7" step=".1" value="6.5" name="worked"></label>
     <div class="shift-labels"><span>Start of shift</span><span>8 hours</span></div>
@@ -233,13 +233,14 @@ const views={
     <label>Compare effects <select name="sensitivity"><option value="both">Low and high effects</option><option value="low">Low effects</option><option value="high">High effects</option></select></label>
     <div class="tornado-output"></div></div>`, 'Dollar impact on estimated cost from the course’s ±20% input tests.'),
   'risk-register':()=>panel('Step 1 · Quantitative risk register',tables(['ID','Risk event','Probability','Impact','EMV','Listed priority'],risks.map(([id,label,p,impact,priority])=>[id,label,percent(p),usd(impact),usd(emv(p,impact)),priority]))
-    +metrics([['Sum of listed impacts',usd(risks.reduce((s,r)=>s+r[3],0))],['Expected combined exposure',usd(caseBudget.contingency)]]), 'The register retains the course’s listed priorities. The separate matrix example uses a different budget basis.'),
+    +metrics([['Sum of listed impacts',usd(risks.reduce((s,r)=>s+r[3],0))],['Expected combined exposure',usd(caseBudget.contingency)]]), 'The team uses a workshop to identify four known risks. The register retains the case’s listed priorities. The separate matrix example uses a different budget basis.'),
   'case-scenarios':()=>panel('Step 2 · Compare combined scenarios',`<div data-scenarios><div class="button-row">
     ${scenarios.map((s,i)=>`<button type="button" data-case="${i}" aria-pressed="${i===1}">${s.label}</button>`).join('')}</div>
     <div class="scenario-output" aria-live="polite"></div></div>`),
   'case-budget':()=>panel('Step 3 · Fund the exposure',waterfall(budgetParts(caseBudget))
     +metrics([['Approved cost baseline',usd(caseBudget.baseline)],['Authorized budget',usd(caseBudget.authorized)],['Downside funding gap',usd(caseGap)]])
-    +'<p>$93,000 contingency is 9.3% of the base estimate. The $87,440 management reserve is 8% of the approved baseline. Together they leave $49,560 of the downside unfinanced.</p>')
+    +'<p>The project manager controls the $93,000 contingency for R1–R4, equal to 9.3% of base cost. Management sets aside $87,440, or 8% of the approved baseline, for surprises such as supplier bankruptcy or a sudden tax change. Executive change control is required to draw it.</p>'
+    +'<p>The reserve narrows the gap to the $1,230,000 downside. Subtracting the $1,180,440 authorized budget gives a remaining funding gap of $49,560.</p>')
 };
 
 export function renderInstrument(id) {

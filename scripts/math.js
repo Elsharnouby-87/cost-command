@@ -5,10 +5,10 @@ export const observations = [
 ];
 
 export const risks = [
-  ['R1','Imported hardware FX / price spike',.40,90000,'Critical'],
-  ['R2','Data migration rework and consultant overtime',.50,60000,'Critical'],
-  ['R3','Legacy integration delay and extended cloud / PM costs',.25,80000,'High'],
-  ['R4','Cybersecurity audit compliance additions',.20,35000,'Medium']
+  ['R1','Procurement · FX or price spike on imported servers and network hardware',.40,90000,'Critical'],
+  ['R2','Technical / labor · Data migration rework and consultant overtime',.50,60000,'Critical'],
+  ['R3','Schedule · Legacy integration delay adds two months of cloud and project management costs',.25,80000,'High'],
+  ['R4','Regulatory · Cybersecurity audit compliance additions',.20,35000,'Medium']
 ];
 export const sensitivity = [
   { label:'Imported hardware FX', low:-15000, high:90000 },
@@ -71,14 +71,14 @@ export function overhead({pool,annualDirect,annualField,direct,field}) {
   return {rate,projectBase,allocation:projectBase*rate,total:projectBase*(1+rate)};
 }
 export const priorities = [
-  { min:15, label:'Critical', tone:'critical', action:'Mitigate immediately, assign an executive owner and track weekly.' },
-  { min:8, label:'High / Medium', tone:'moderate', action:'Plan for the event, monitor monthly and fund in contingency.' },
-  { min:1, label:'Low', tone:'low', action:'Accept, watch and review if project scope changes.' }
+  { min:15, max:25, label:'Critical', tone:'critical', action:'Prepare an immediate mitigation plan, assign an executive owner and track weekly.' },
+  { min:8, max:12, label:'High / Medium', tone:'moderate', action:'Develop a contingency plan, monitor monthly and allocate funds in contingency reserve.' },
+  { min:1, max:6, label:'Low', tone:'low', action:'Accept the risk, keep it on the watchlist and review if project scope changes.' }
 ];
 export function riskRating(p,i) {
   if (![p,i].every(n=>Number.isInteger(n)&&n>=1&&n<=5)) return null;
   const score=p*i;
-  return {score,...priorities.find(priority=>score>=priority.min)};
+  return {score,...priorities.find(({min,max})=>score>=min&&score<=max)};
 }
 const mean = xs => sum(xs)/xs.length;
 export function fit(rows) {

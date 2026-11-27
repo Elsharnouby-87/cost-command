@@ -4,6 +4,7 @@ export const glossary = [
   ['Analogous estimating','Uses experience from a comparable past project, adjusted for meaningful differences.','resources'],
   ['Basis of Estimate (BOE)','The documented approach, assumptions and calculation basis behind an estimate.','productivity'],
   ['Bid leveling','Adds allowances for exclusions to compare bids on a common scope.','bid-leveling'],
+  ['Bill of Quantities (BOQ)','An itemized list of quantities used to define and price the work.','bid-leveling'],
   ['Bottom-up estimating','Prices resources by task or package and adds them to obtain the overall estimate.','resources'],
   ['Capital expenditure','Spending on assets that support earning capacity across accounting periods.','dna'],
   ['Contingency reserve','Funding in the cost baseline for identified project risks.','reserves'],
@@ -11,12 +12,14 @@ export const glossary = [
   ['Cost breakdown structure (CBS)','The structure used to assign project costs to distinct categories and check for double counting.','support'],
   ['Cost driver','A factor, activity or event that changes total cost.','drivers'],
   ['Cost pool','A group of shared expenditures assembled for allocation.','overhead'],
+  ['Decision Tree','Maps sequential choices into paths with probabilities and costs for comparison.','quantify'],
   ['Direct cost','A cost attributable to a specific product, task, or cost center.','dna'],
   ['Earned Value Management (EVM)','A means of integrating scope, schedule and cost information to track performance.','foundation'],
   ['Efficiency / utilization','The share of paid time spent directly on productive work.','productivity'],
   ['Expected Monetary Value (EMV)','The product of event probability and financial impact, representing the average exposure.','quantify'],
   ['Fixed cost','A cost that stays constant in total within the relevant activity range and time period.','lab'],
   ['G&A','General and administrative expenses for running the organization as a whole.','overhead'],
+  ['General conditions','Project-level indirect costs such as site supervision, temporary utilities, permits and insurance.','cost-builder'],
   ['High–low method','Builds a cost line using the cost at the highest and lowest observed activity.','high-low'],
   ['Indirect cost','A shared expense that is not readily traceable to one cost object.','dna'],
   ['Management reserve','Funding above the cost baseline for unforeseen events, governed by leadership.','reserves'],
@@ -33,5 +36,7 @@ export const glossary = [
   ['Scenario analysis','Tests a coherent combination of changes in several variables or events.','scenario'],
   ['Sensitivity analysis','Tests one input at a time while holding other assumptions constant.','scenario'],
   ['Total Cost Input (TCI)','A cost allocation base including direct and project-level indirect costs.','overhead'],
-  ['Variable cost','A cost that changes in total proportional to activity and is constant per unit under the model.','lab']
+  ['Variable cost','A cost that changes in total proportional to activity and is constant per unit under the model.','lab'],
+  ['Work Breakdown Structure (WBS)','A breakdown of project scope into work packages for defining, estimating and assigning the work.','bid-leveling'],
+  ['Wrench time','Time spent on direct, productive work. Other paid time can be built into the labor rate or reflected in the efficiency factor.','productivity']
 ];

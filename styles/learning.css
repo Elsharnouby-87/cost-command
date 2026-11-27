@@ -6,11 +6,12 @@
 .topic-sidebar{min-width:0}
 .topic-sidebar nav{position:sticky;top:15px}
 .topic-sidebar p{font-size:11px;letter-spacing:.09em;text-transform:uppercase;font-weight:800;color:var(--muted);padding:9px 12px}
+.topic-sidebar .sidebar-group{margin-top:10px;padding:8px 12px 4px;color:var(--accent-dark);border-top:1px solid var(--line);letter-spacing:.06em}
 .topic-sidebar a{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:44px;padding:8px 12px;border-radius:6px;font-size:13px;font-weight:640;color:#435968}
 .topic-sidebar a span{color:#618184;font-size:17px}
 .topic-sidebar a:hover,.topic-sidebar a[aria-current]{background:#dfebea;color:var(--accent-dark)}
 .lesson{display:grid;gap:27px;min-width:0;max-width:1020px}
-.lesson-title{padding:clamp(23px,4vw,46px);background:radial-gradient(ellipse at 93% 55%,var(--navy2),transparent 72%),var(--navy);color:#f7fafb;border-radius:13px;border-bottom:3px solid var(--accent-dark)}
+.lesson-title{padding:clamp(23px,4vw,46px);background:radial-gradient(ellipse at 93% 55%,var(--navy2),transparent 72%),var(--navy);color:#f7fafb;border-radius:13px;border-bottom:3px solid var(--accent-dark);box-shadow:0 12px 26px #112b3714}
 .lesson-title .section-label{color:var(--accent)}
 .lesson-title h1{font-size:clamp(34px,5vw,74px);letter-spacing:-.066em;line-height:1.02;margin:12px 0 15px;overflow-wrap:break-word}
 .lesson-title p:not(.section-label){color:#bdcdd8;max-width:64ch;font-size:clamp(15px,1.54vw,19px);line-height:1.6}
@@ -19,14 +20,14 @@
 .lesson-section>h2{margin-bottom:12px}
 .lesson-section p,.instrument p,.takeaway p,.course-note{color:#465e6e;font-size:15px;line-height:1.65;overflow-wrap:break-word}
 .lesson-section p+p{margin-top:10px}
+.lesson-section>p{max-width:75ch}
 .concepts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:10px}
 .concepts>div,.flow li{background:var(--white);border:1px solid var(--line);border-radius:8px;padding:15px 17px;min-width:0}
 .concepts h3{font-size:16px;margin-bottom:5px}
 .concepts p,.flow p{font-size:14px}
 .flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));list-style:none;padding:0;margin:0;gap:10px;counter-reset:flow}
-.flow li{counter-increment:flow;position:relative;padding-top:19px}
-.flow li::before{content:counter(flow,decimal-leading-zero);display:block;font-size:11px;font-weight:800;color:var(--accent-dark);margin-bottom:9px;letter-spacing:.08em}
-.flow li:first-child{border-top:2px solid var(--accent-dark)}
+.flow li{counter-increment:flow;position:relative;border-top:2px solid color-mix(in srgb,var(--accent-dark) 45%,var(--line))}
+.flow li::before{content:counter(flow,decimal-leading-zero);display:grid;place-items:center;width:29px;height:24px;font-size:11px;font-weight:800;color:var(--accent-dark);margin-bottom:9px;letter-spacing:.06em;border-radius:4px;background:color-mix(in srgb,var(--accent) 23%,var(--paper))}
 .flow strong{display:block;margin-bottom:5px;font-size:15px}
 .course-note,.takeaway{border-left:3px solid var(--accent-dark);background:#e6eeee;padding:16px 19px;border-radius:0 8px 8px 0}
 .takeaway h2{font-size:19px;margin:0 0 5px;color:var(--accent-dark)}

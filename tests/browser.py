@@ -66,6 +66,8 @@ def exercise_ui(page,url):
     open_route(page,url,'home')
     page.locator('#modules a[href="#m2"]').click()
     expect(page.locator('h1')).to_contain_text('Build the')
+    expect(page.locator('.module-map h3').nth(0)).to_have_text('Direct cost estimating')
+    expect(page.locator('.module-map h3').nth(1)).to_have_text('Indirect cost estimating')
     page.locator('a.primary').click()
     expect(page.locator('h1')).to_have_text('Labor cost estimation')
     page.locator('.pagination a').last.click()
@@ -75,6 +77,9 @@ def exercise_ui(page,url):
     page.go_forward()
     expect(page.locator('h1')).to_have_text('Equipment cost estimation')
     page.get_by_role('button',name='Search course').click()
+    for term,route in [('Decision Tree','quantify'),('Scissor Lift','bid-leveling'),('Executive Owner','matrix')]:
+        page.locator('#search-field').fill(term)
+        expect(page.locator(f'#search-results a[href="#{route}"]')).to_be_visible()
     page.locator('#search-field').fill('tornado')
     page.locator('#search-results a[href="#scenario"]').click()
     expect(page.locator('h1')).to_have_text('Sensitivity & scenarios')
@@ -163,6 +168,10 @@ def exercise_ui(page,url):
     page.get_by_role('button',name='Generator and fuel').click()
     assert 'Semi-variable' in page.locator('.classification-result').inner_text()
     page.set_viewport_size({'width':390,'height':844})
+    open_route(page,url,'m2')
+    groups=page.locator('#topic-select optgroup').evaluate_all("(groups) => groups.map(group => [group.label, group.querySelectorAll('option').length])")
+    assert groups==[['Direct cost estimating',6],['Indirect cost estimating',3]],groups
+    assert page.locator('header.site-header img').count()==1
     open_route(page,url,'m3')
     page.locator('#topic-select').select_option('riskcase')
     expect(page.locator('h1')).to_have_text('Integrated risk case study')
