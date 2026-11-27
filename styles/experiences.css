@@ -573,3 +573,27 @@
 .refinery-cost-values strong{font-size:clamp(13px,2vw,19px);font-variant-numeric:tabular-nums}
 .refinery-cost-demo a{display:inline-block;margin-top:10px;color:#096859;font-weight:700;text-decoration:underline}
 @media(max-width:620px){.refinery-tools,.refinery-cost-values{grid-template-columns:repeat(2,minmax(0,1fr))}.refinery-tools button{grid-column:1/-1}}
+
+/* CP02B guided refinery learning */
+.refinery-step{font-size:15px;color:#12675f;margin:20px 0 8px;letter-spacing:.02em}
+.refinery-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.refinery-items button{display:flex;align-items:center;gap:8px;min-width:0;line-height:1.35}
+.refinery-items button span{font-size:22px;flex:none}
+.refinery-items button:last-child{grid-column:1/-1}
+.refinery-view-actions{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.refinery-view-actions button{flex:1;min-height:44px;border:1px solid #b5cecf;border-radius:8px;background:#e9f5f2;color:#124b57;font-weight:700;padding:8px}
+.refinery-view-actions button[aria-pressed=true]{background:#173448;color:white}
+.refinery-learning [data-explanation]{padding:14px;background:#f2f8f7;border:1px solid #d4e4e4;border-radius:10px}
+.refinery-learning [data-explanation] h4{font-size:18px;line-height:1.3}
+.refinery-diagram{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:5px;margin-top:14px}
+.refinery-node{display:grid;justify-items:center;text-align:center;align-content:center;min-height:100px;padding:8px 4px;background:white;border:1px solid #c9dddc;border-radius:8px;overflow-wrap:anywhere}
+.refinery-node span{font-size:30px;color:#16776c;line-height:1.4}
+.refinery-node strong{font-size:12px;line-height:1.35}
+.refinery-arrow{color:#16776c;font-size:18px}
+.refinery-diagram[data-kind=welding] .refinery-node:nth-child(3) span{color:#a65a32}
+.refinery-diagram[data-kind=office] .refinery-arrow:last-of-type{transform:rotate(180deg)}
+.refinery-compare{margin-top:14px;border:1px solid #cddfdf;border-radius:8px;padding:10px}
+.refinery-compare summary{cursor:pointer;font-weight:700;color:#124b57;padding:6px}
+.refinery-compare section{padding:10px 6px;border-top:1px solid #dbe5e7}
+.refinery-next{display:block;margin-top:16px;color:#096859;font-weight:700;text-decoration:underline}
+@media(max-width:620px){.refinery-items button{font-size:12px;padding:8px}.refinery-node strong{font-size:11px}.refinery-learning .course-scene{height:clamp(210px,65vw,300px)}}
