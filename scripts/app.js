@@ -49,7 +49,7 @@ function renderBlock(block) {
     case 'worked':return section(block.title,`<div class="worked-examples">${block.examples.map(({title,context,rows})=>
       `<div class="worked-example">${title||context?`<header>${title?`<h3>${esc(title)}</h3>`:''}${context?`<p>${esc(context)}</p>`:''}</header>`:''}${calculationRows(rows)}</div>`
     ).join('')}</div>`);
-    case 'formula':return section(block.title,`<div class="equation" tabindex="0" role="region" aria-label="${esc(block.title)} equation">${math(block)}</div><p>${esc(block.detail)}</p>`,'formula-block');
+    case 'formula':return section(block.title,`<p>${esc(block.detail)}</p><div class="equation" tabindex="0" role="region" aria-label="${esc(block.title)} equation">${math(block)}</div>`,'formula-block');
     case 'note':return `<aside class="course-note">${esc(block.text)}</aside>`;
     case 'instrument':return renderInstrument(block.id);
     default: return '';

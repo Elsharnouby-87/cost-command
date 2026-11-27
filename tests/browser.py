@@ -56,13 +56,17 @@ def verify_layout(page, route, width):
       outside: [...document.querySelectorAll('h1, .concepts h3, .callout, .brand')]
         .map(el=>[el.textContent,el.getBoundingClientRect()])
         .filter(([,rect])=>rect.width && (rect.right>innerWidth+1 || rect.left< -1))
-        .map(([text])=>text)
+        .map(([text])=>text),
+      equations: [...document.querySelectorAll('.lesson .equation')]
+        .filter(el=>el.scrollWidth>el.clientWidth+1)
+        .map(el=>el.getAttribute('aria-label'))
     })""")
     assert abs(checks['document']-checks['viewport'])<=1, (route,width,checks)
     assert len(checks['ids'])==len(set(checks['ids'])), (route,checks['ids'])
     assert not checks['brokenImages'], (route,checks['brokenImages'])
     assert checks['main']==1 and checks['views']==(route in TOPICS), (route,checks['views'])
     assert not checks['outside'], (route,width,checks['outside'])
+    assert not checks['equations'], (route,width,checks['equations'])
 
 
 def exercise_ui(page,url):
@@ -99,6 +103,9 @@ def exercise_ui(page,url):
     expect(page.get_by_role('button',name='Formulas')).to_be_focused()
 
     open_route(page,url,'regression')
+    headings=page.locator('article h2').all_text_contents()
+    assert headings.index('How to read the graph') < headings.index('Course regression line')
+    assert page.locator('.formula-block > p + .equation').count()==1
     assert '$8.72' in page.locator('.reg-metrics').inner_text()
     assert page.locator('.plot:visible .residual').count()==10
     page.locator('[name="residuals"]').uncheck()
@@ -145,6 +152,7 @@ def exercise_ui(page,url):
     page.locator('[name="confidence"]').select_option('85')
     assert 'At P85' in page.locator('.confidence-description').inner_text()
     open_route(page,url,'riskcase')
+    expect(page.locator('.lesson-section .calculation-total')).to_contain_text('$93,000')
     page.locator('[data-case="2"]').click()
     assert 'R1, R2 and R3' in page.locator('.scenario-output').inner_text()
     assert '$49,560' in page.locator('.instrument').last.inner_text()
