@@ -1,0 +1,556 @@
+.visual-stage {
+  position: relative;
+  border: 1px solid #294655;
+  border-radius: 12px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 49% 37%, #244552 0, #122b39 49%, #0b1b2a 85%);
+}
+[data-excavation] .visual-stage {
+  background: radial-gradient(ellipse at 55% 43%, #45382d 0, #242b30 51%, #121c27 87%);
+  border-color: #4e4438;
+}
+[data-decision-room] .visual-stage {
+  background: radial-gradient(ellipse at 55% 36%, #333755 0, #1b233b 55%, #111b2d 92%);
+  border-color: #48466a;
+}
+.course-scene {
+  position: relative;
+  display: grid;
+  min-height: 236px;
+  height: clamp(236px, 41vw, 414px);
+  margin: 0;
+  isolation: isolate;
+}
+.course-scene::before {
+  position: absolute;
+  inset: 8% 0 7%;
+  z-index: -1;
+  background: var(--scene-preview) center / contain no-repeat;
+  content: '';
+}
+.course-scene[data-scene='refinery'] {
+  --scene-preview: url('../assets/graphics/refinery-study.webp');
+}
+.course-scene[data-scene='excavation'] {
+  --scene-preview: url('../assets/graphics/excavation-study.webp');
+}
+.course-scene[data-scene='risk'] {
+  --scene-preview: url('../assets/graphics/risk-study.webp');
+}
+.course-scene[data-scene-status='live']::before {
+  background: none;
+}
+.course-scene canvas {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  height: 100%;
+  width: 100%;
+  pointer-events: none;
+}
+.course-scene[data-scene-status='live'] canvas {
+  opacity: 1;
+}
+.course-scene[data-scene='refinery'][data-scene-status='live'] canvas {
+  cursor: pointer;
+  pointer-events: auto;
+}
+.course-scene figcaption,
+.visual-stage-label {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  pointer-events: none;
+}
+.course-scene figcaption {
+  bottom: 10px;
+  color: #b6cbda;
+  text-align: right;
+  font-size: 11px;
+  line-height: 1.4;
+}
+.visual-stage-label {
+  top: 13px;
+  right: auto;
+  max-width: calc(100% - 24px);
+  padding: 6px 9px;
+  border: 1px solid #ffffff36;
+  border-radius: 6px;
+  background: #0d1f2de8;
+  color: #d7f0f1;
+  font-size: 11px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+.visual-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-block: 12px;
+}
+.visual-controls button {
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 7px;
+  border: 1px solid #c1d3d7;
+  background: #f5f9fa;
+  color: #204454;
+  text-align: left;
+  font-weight: 700;
+  font-size: 13px;
+}
+.visual-controls button:hover {
+  border-color: var(--accent-dark);
+}
+.instrument .visual-controls button[aria-pressed='true'] {
+  background: #173448;
+  border-color: #173448;
+  color: #f7fbff;
+  box-shadow: inset 0 -3px 0 var(--accent);
+}
+.visual-readout {
+  min-width: 0;
+  display: block;
+  background: #edf5f4;
+  padding: 14px;
+  border: 1px solid #cddfdf;
+  border-radius: 8px;
+}
+.visual-reading {
+  display: flex;
+  gap: 4px 16px;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.visual-reading h3 {
+  font-size: 16px;
+  line-height: 1.3;
+}
+.visual-reading strong {
+  font-size: clamp(19px, 3vw, 26px);
+  font-variant-numeric: tabular-nums;
+  color: #1a4650;
+}
+.visual-reading + p {
+  margin-top: 6px;
+}
+.lens-row {
+  margin-block: 0 12px;
+  max-width: 290px;
+}
+[data-classification] .classification-result .lens-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 176px), 1fr));
+  align-items: stretch;
+  gap: 8px;
+  margin-top: 9px;
+}
+.lens-grid > div {
+  padding: 10px;
+  background: #fff;
+  border: 1px solid #d4e4e4;
+  border-radius: 6px;
+}
+.lens-grid small,
+.lens-grid strong {
+  display: block;
+}
+.lens-grid small {
+  color: #4a6472;
+  font-size: 11px;
+}
+.lens-grid strong {
+  color: #124b57;
+  margin: 4px 0;
+}
+.lens-grid p {
+  font-size: 14px;
+}
+.month-picker {
+  border: 1px solid #d6e2e2;
+  border-radius: 7px;
+  padding: 10px 13px;
+  background: #f2f8f6;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 7px 17px;
+}
+.month-picker[hidden] {
+  display: none;
+}
+.month-picker select {
+  display: block;
+}
+.instrument .month-values {
+  font-weight: 660;
+  font-size: 13px;
+  padding-bottom: 8px;
+}
+.plot .month-spotlight {
+  fill: #043f55;
+  stroke: #f2ba54;
+  stroke-width: 3px;
+  r: 7.5px;
+}
+
+.scene-time-track {
+  margin-top: 14px;
+  height: 17px;
+  display: flex;
+  gap: 3px;
+  overflow: hidden;
+  border-radius: 4px;
+}
+.scene-time-track i {
+  flex: 1;
+  background-color: #217f73;
+}
+.scene-time-track .productive-time {
+  flex: 5;
+}
+.scene-time-track .other-time {
+  background: repeating-linear-gradient(130deg, #d8a24c 0 7px, #f2c979 7px 13px);
+}
+.scene-time-track .rounded-shift {
+  background: linear-gradient(90deg, #217f73 0 var(--worked-share), #d8a24c var(--worked-share) 100%);
+}
+[data-active-time='idle'] .productive-time {
+  opacity: 0.54;
+}
+[data-active-time='work'] .other-time {
+  opacity: 0.66;
+}
+.bid-stage {
+  display: grid;
+  gap: 9px;
+  padding: clamp(10px, 2.5vw, 20px);
+  border-radius: 9px;
+  background: #112938;
+  color: #f7faff;
+}
+.bid-run {
+  padding: 10px;
+  border: 1px solid #3b5363;
+  border-radius: 7px;
+  background: #172f3e;
+}
+.bid-run.is-lowest {
+  border-color: #87e1c4;
+  background: #1a3b47;
+}
+.bid-line,
+.funding-heading,
+.funding-outcome {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 5px 14px;
+}
+.bid-line h3 {
+  font-size: 15px;
+}
+.bid-line strong {
+  font-variant-numeric: tabular-nums;
+}
+.bid-track,
+.funding-track {
+  display: flex;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #365062;
+  height: 15px;
+  margin-top: 8px;
+}
+.bid-track i {
+  width: var(--share);
+  transition: width 0.55s cubic-bezier(0.24, 0.72, 0.32, 1);
+  box-shadow:
+    inset 0 2px 0 #fff3,
+    inset 0 -3px 0 #0003;
+}
+.bid-track [data-bid-part='cleanup'],
+.bid-track [data-bid-part='lift'] {
+  width: 0;
+}
+[data-stage='leveled'] .bid-track i {
+  width: var(--share);
+}
+.bid-stage .legend {
+  color: #d5e3eb;
+}
+.bid-readout {
+  margin-block: 11px;
+}
+
+.allocation-flow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 13px;
+  margin-bottom: 16px;
+}
+.allocation-flow button {
+  position: relative;
+  display: grid;
+  align-content: center;
+  text-align: left;
+  min-height: 81px;
+  padding: 10px 8px;
+  border: 1px solid #c8dbdf;
+  border-bottom: 4px solid #aebfc9;
+  border-radius: 7px;
+  background: #f0f6f6;
+  color: #274956;
+  cursor: pointer;
+}
+.allocation-flow button span {
+  font-size: 12px;
+  line-height: 1.25;
+}
+.allocation-flow button strong {
+  margin-top: 7px;
+  font-size: clamp(14px, 2.2vw, 18px);
+  overflow-wrap: anywhere;
+}
+.allocation-flow button:not(:last-child)::after {
+  position: absolute;
+  right: -14px;
+  width: 13px;
+  height: 2px;
+  top: 50%;
+  background: #91a8b3;
+  content: '';
+}
+.allocation-flow button.is-passed::after {
+  background: #27a08d;
+  animation: reveal-funding 0.4s ease-out both;
+}
+.instrument .allocation-flow button[aria-pressed='true'] {
+  background: #173448;
+  border-color: #173448;
+  border-bottom-color: #efc778;
+  color: #fff;
+}
+
+.decision-controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 0;
+}
+.decision-controls button {
+  min-width: 0;
+  padding-inline: clamp(7px, 2.2vw, 12px);
+}
+.decision-controls button span,
+.decision-controls button strong {
+  display: block;
+}
+.decision-controls button strong {
+  margin-top: 3px;
+  font-size: clamp(11px, 3.3vw, 15px);
+  font-variant-numeric: tabular-nums;
+}
+.decision-desk {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+.scenario-summary {
+  padding: 12px;
+  background: #f2eff9;
+  border: 1px solid #e1dbee;
+  border-radius: 8px;
+}
+.risk-states,
+.funding-layers {
+  list-style: none;
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+}
+.risk-states {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.risk-states li {
+  padding: 9px 10px;
+  background: #f3f6f8;
+  border: 1px solid #dce4e9;
+  border-left: 3px solid #8293a1;
+  border-radius: 6px;
+}
+.risk-states h3 {
+  font-size: 13px;
+  line-height: 1.35;
+}
+.risk-states h3 small {
+  color: #4e5073;
+}
+.instrument .risk-states p {
+  margin-top: 3px;
+  font-size: 12px;
+}
+.risk-states li[data-risk-mode='expected'] {
+  background: #f0eafa;
+  border-left-color: #7958ae;
+}
+.risk-states li[data-risk-mode='actual'] {
+  background: #fff0db;
+  border-left-color: #b17126;
+}
+.funding-view {
+  background: #14283d;
+  color: #f3f7ff;
+  border: 1px solid #314764;
+  border-radius: 9px;
+  padding: clamp(12px, 3vw, 19px);
+}
+.funding-heading h3 {
+  font-size: 16px;
+}
+.instrument .funding-heading p {
+  margin-top: 3px;
+  color: #bdcede;
+  font-size: 12px;
+}
+.funding-heading strong {
+  font-size: 21px;
+}
+.funding-track {
+  height: 21px;
+  margin-top: 13px;
+  position: relative;
+}
+.funding-track i {
+  animation: reveal-funding 0.55s ease-out both;
+  border-right: 1px solid #fff4;
+  box-shadow:
+    inset 0 2px 0 #fff4,
+    inset 0 -3px 0 #0003;
+}
+.funding-base {
+  background: #508fb7;
+}
+.funding-contingency {
+  background: #56cbbb;
+}
+.funding-reserve {
+  background: #b49adb;
+}
+.funding-track .funding-gap {
+  background: repeating-linear-gradient(130deg, #ffe1a8 0 4px, #bc7529 4px 8px);
+}
+.funding-track .scenario-marker {
+  position: absolute;
+  width: 3px;
+  top: 0;
+  bottom: 0;
+  right: var(--scenario-offset);
+  background: #fff4d6;
+  box-shadow: 0 0 5px #13233a;
+}
+@keyframes reveal-funding {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+.funding-layers {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-block: 10px;
+}
+.funding-layers li {
+  border-top: 2px solid #508fb7;
+  background: #1e364e;
+  border-radius: 3px;
+  padding: 7px 6px;
+  min-width: 0;
+}
+.funding-layers li.layer-contingency {
+  border-color: #56cbbb;
+}
+.funding-layers li.layer-reserve {
+  border-color: #b49adb;
+}
+.funding-layers span,
+.funding-layers strong {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.funding-layers span {
+  color: #ccdaea;
+  font-size: 11px;
+}
+.funding-layers strong {
+  margin-top: 3px;
+  font-size: 13px;
+}
+.funding-outcome {
+  border-top: 1px solid #3d536a;
+  padding-top: 9px;
+  color: #ccf9ec;
+  font-weight: 700;
+}
+[data-funding='gap'] .funding-outcome {
+  color: #ffdca4;
+}
+.funding-steps {
+  margin-top: 11px;
+}
+.funding-steps summary {
+  color: #37506a;
+  cursor: pointer;
+  padding-block: 12px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 720;
+}
+.funding-steps p {
+  margin-top: 8px;
+}
+
+@media (max-width: 620px) {
+  .course-scene figcaption {
+    font-size: 10px;
+  }
+  .allocation-flow {
+    grid-template-columns: 1fr;
+    gap: 9px;
+    padding-left: 13px;
+  }
+  .allocation-flow button {
+    min-height: 58px;
+    gap: 7px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 8px 11px;
+  }
+  .allocation-flow button strong {
+    margin-top: 0;
+  }
+  .allocation-flow button:not(:last-child)::after {
+    left: -9px;
+    right: auto;
+    top: 51%;
+    width: 2px;
+    height: calc(50% + 38px);
+  }
+  .instrument .month-values {
+    padding-bottom: 1px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bid-track i {
+    transition: none;
+  }
+  .funding-track i,
+  .allocation-flow button.is-passed::after {
+    animation: none;
+  }
+}

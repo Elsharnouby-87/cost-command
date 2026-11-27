@@ -2,6 +2,8 @@ import { observations } from '../../content/examples.js';
 import { fit, MAX_OBSERVATIONS, parseCSV } from '../math.js';
 import { legend, metrics, num, panel, plot, usd } from '../visuals.js';
 
+import { monthPicker, mountMonthPicker } from './months.js';
+
 const DEFAULT_FORECAST = '3000';
 const MAX_CSV_BYTES = 1_000_000;
 const courseRows = () => observations.map(([, activity, cost]) => [activity, cost]);
@@ -10,6 +12,7 @@ export function renderRegression() {
   return panel(
     'Compare the estimates',
     `<div data-regression>
+    ${monthPicker()}
     <div class="regression-plot"></div>
     <div class="reg-tools">
       <label><input type="checkbox" name="residuals" checked> Show gaps (residuals)</label>
@@ -45,6 +48,7 @@ export function mountRegression(element) {
   const results = element.querySelector('.reg-metrics');
   const fitResults = element.querySelector('.reg-fit-metrics');
   const forecastText = element.querySelector('.reg-forecast');
+  const updateMonth = mountMonthPicker(element);
   forecast.value = regressionSession.forecast;
   residuals.checked = regressionSession.residuals;
   function refresh() {
@@ -61,6 +65,7 @@ export function mountRegression(element) {
       forecastText.textContent = '';
       results.innerHTML = '';
       fitResults.innerHTML = '';
+      updateMonth(false);
       return;
     }
     const { min, max, predict, slope, intercept, r2, t, highLowSlope, highLowIntercept } = model;
@@ -96,7 +101,7 @@ export function mountRegression(element) {
           },
         ],
         residuals: residuals.checked ? rows.map(([x, y]) => [x, y, predict(x)]) : [],
-        points: rows.map(([x, y]) => ({ x, y })),
+        points: rows.map(([x, y], index) => ({ x, y, month: source ? observations[index][0] : undefined })),
       }) +
       legend([
         ['blue', 'Observed'],
@@ -104,6 +109,7 @@ export function mountRegression(element) {
         ['gold', 'High–low'],
         ...(residuals.checked ? [['muted', 'Residuals']] : []),
       ]);
+    updateMonth(source);
     results.innerHTML = metrics([
       [source ? 'Added cost per labor hour (slope)' : 'Added cost per activity unit (slope)', usd(slope, 2)],
       ['Estimated fixed cost (intercept)', usd(intercept, 2)],

@@ -1,19 +1,6 @@
-import { caseBudget, caseGap, risks, scenarios, sensitivity } from '../../content/examples.js';
+import { caseBudget, risks, sensitivity } from '../../content/examples.js';
 import { emv, priorities, riskRating } from '../math.js';
-import {
-  calculationRows,
-  esc,
-  num,
-  usd,
-  percent,
-  metrics,
-  legend,
-  tables,
-  plot,
-  stacked,
-  waterfall,
-  panel,
-} from '../visuals.js';
+import { calculationRows, esc, num, usd, percent, metrics, legend, tables, plot, panel } from '../visuals.js';
 
 const probabilityLabels = ['Rare', 'Unlikely', 'Moderate', 'Likely', 'Almost certain'];
 const impactLabels = ['Negligible', 'Minor', 'Moderate', 'Major', 'Severe'];
@@ -99,42 +86,6 @@ export const riskViews = {
         ]),
       'The team uses a workshop to identify four known risks. The register retains the case’s listed priorities. The separate matrix example uses a different budget basis.',
     ),
-  'case-scenarios': () =>
-    panel(
-      'Step 2 · Compare combined scenarios',
-      `<div data-scenarios><div class="button-row">
-    ${scenarios.map((s, i) => `<button type="button" data-case="${i}" aria-pressed="${i === 1}">${s.label}</button>`).join('')}</div>
-    <div class="scenario-output" aria-live="polite"></div></div>`,
-    ),
-  'case-budget': () =>
-    panel(
-      'Step 3 · Fund the exposure',
-      waterfall(budgetParts(caseBudget)) +
-        metrics([
-          ['Approved cost baseline', usd(caseBudget.baseline)],
-          ['Authorized budget', usd(caseBudget.authorized)],
-          ['Downside funding gap', usd(caseGap)],
-        ]) +
-        '<p>The project manager controls contingency for R1–R4. Management reserve covers surprises such as supplier bankruptcy or a sudden tax change. Access requires executive change control.</p>' +
-        `<div class="worked-example case-budget-steps">${calculationRows([
-          [
-            'Contingency share of base cost',
-            `${usd(caseBudget.contingency)} ÷ ${usd(caseBudget.base)}`,
-            percent(caseBudget.contingency / caseBudget.base),
-          ],
-          [
-            'Management reserve',
-            `${usd(caseBudget.baseline)} × ${percent(caseBudget.management / caseBudget.baseline)}`,
-            usd(caseBudget.management),
-          ],
-          [
-            'Downside funding gap',
-            `${usd(scenarios.at(-1).value)} − ${usd(caseBudget.authorized)}`,
-            usd(caseGap),
-            true,
-          ],
-        ])}</div>`,
-    ),
 };
 
 export function mountRiskInstruments(root) {
@@ -214,20 +165,5 @@ export function mountRiskInstruments(root) {
     }
     select.onchange = show;
     show();
-  });
-  root.querySelectorAll('[data-scenarios]').forEach((el) => {
-    const buttons = [...el.querySelectorAll('button')];
-    function show(index) {
-      buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(index === i)));
-      const rows = scenarios.map((r, i) => ({
-        name: r.label,
-        parts: [{ label: r.label, value: r.value, tone: i === index ? 'teal' : 'blue' }],
-      }));
-      el.querySelector('.scenario-output').innerHTML =
-        stacked(rows, scenarios.at(-1).value, 'All three course scenarios') +
-        `<p>${esc(scenarios[index].text)}</p>`;
-    }
-    buttons.forEach((b, i) => (b.onclick = () => show(i)));
-    show(1);
   });
 }

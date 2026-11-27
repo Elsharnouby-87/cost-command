@@ -92,8 +92,8 @@ function renderPlot(
     .join('');
   const dots = points
     .map(
-      ({ x, y, tone = 'observed' }) =>
-        `<circle class="dot ${tone}" cx="${X(x)}" cy="${Y(y)}" r="${tone === 'highlight' ? 7 : 5}"><title>${esc(xformat(x))} · ${esc(yformat(y))}</title></circle>`,
+      ({ x, y, tone = 'observed', month }) =>
+        `<circle class="dot ${tone}"${month ? ` data-point-month="${esc(month)}"` : ''} cx="${X(x)}" cy="${Y(y)}" r="${tone === 'highlight' ? 7 : 5}"><title>${esc(xformat(x))} · ${esc(yformat(y))}</title></circle>`,
     )
     .join('');
   const cross = highlight

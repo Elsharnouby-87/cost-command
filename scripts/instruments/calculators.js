@@ -1,4 +1,4 @@
-import { caseBudget, caseReserveRate, excavationExample } from '../../content/examples.js';
+import { caseBudget, caseReserveRate, excavationExample, overheadExample } from '../../content/examples.js';
 import { budget, emv, equipment, labor, overhead, pert } from '../math.js';
 import { esc, legend, metrics, num, panel, percent, plot, usd, waterfall } from '../visuals.js';
 import { budgetParts } from './risk.js';
@@ -107,11 +107,11 @@ const calculatorSpecs = {
     title: 'G&A allocation calculator',
     description: 'Course defaults for the Project Alpha total cost input (TCI) example.',
     fields: [
-      field('pool', 'Forecast G&A pool ($)', 1000000),
-      field('annualDirect', 'Annual direct cost ($)', 6500000),
-      field('annualField', 'Annual field overhead ($)', 1500000),
-      field('direct', 'Project direct cost ($)', 800000),
-      field('field', 'Project field overhead ($)', 200000),
+      field('pool', 'Forecast G&A pool ($)', overheadExample.pool),
+      field('annualDirect', 'Annual direct cost ($)', overheadExample.annualDirect),
+      field('annualField', 'Annual field overhead ($)', overheadExample.annualField),
+      field('direct', 'Project direct cost ($)', overheadExample.direct),
+      field('field', 'Project field overhead ($)', overheadExample.field),
     ],
     renderResult: (x) => {
       const result = overhead(x);

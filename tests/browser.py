@@ -18,15 +18,18 @@ TOPICS = [
 ]
 WIDTHS = [320,375,390,430,768,1024,1440,1920]
 CAPTURES = {
+    'dna': [('Refinery_Explorer', '[data-classification]')],
     'high-low': [('High_Low', '.instrument')],
     'regression': [('Regression', '.instrument')],
+    'equipment': [('Excavation_Time', '[data-excavation]')],
     'bid-leveling': [('Bid_Leveling', '.instrument')],
+    'overhead': [('Overhead_Allocation', '[data-allocation]')],
     'cost-builder': [('Cost_Builder', '.instrument')],
     'matrix': [('Risk_Matrix', '.instrument')],
     'quantify': [('Confidence_Curve', '[data-confidence]')],
     'scenario': [('Tornado_Diagram', '.instrument')],
     'riskcase': [('Risk_Register', '.instrument:nth-of-type(1)'),
-                 ('Funding_Waterfall', '.instrument:nth-of-type(3)')],
+                 ('Risk_Decision_Room', '[data-decision-room]')],
 }
 
 
@@ -111,7 +114,13 @@ def exercise_ui(page,url):
     page.keyboard.press('Escape')
     expect(page.get_by_role('button',name='Formulas')).to_be_focused()
 
+    open_route(page,url,'high-low')
+    page.locator('[name="course-month"]').select_option('September')
+    expect(page.locator('.month-values')).to_have_text('September · 1,500 labor hours · $45,000 actual overhead')
+    expect(page.locator('.plot:visible .month-spotlight')).to_have_attribute('data-point-month','September')
     open_route(page,url,'regression')
+    expect(page.locator('[name="course-month"]')).to_have_value('September')
+    expect(page.locator('.plot:visible .month-spotlight')).to_have_attribute('data-point-month','September')
     headings=page.locator('article h2').all_text_contents()
     assert headings.index('How to read the graph') < headings.index('Course regression line')
     assert headings.index('Course regression line') < headings.index('Try it at 3,000 labor hours')
@@ -133,6 +142,7 @@ def exercise_ui(page,url):
     page.get_by_text('Edit data or use CSV',exact=True).click()
     page.locator('[name="csv"]').set_input_files({'name':'observations.csv','mimeType':'text/csv','buffer':b'activity,cost\n1,100\n2,200\n3,300'})
     page.get_by_text('3 observations imported.').wait_for()
+    expect(page.locator('.month-picker')).to_be_hidden()
     assert '$100.00' in page.locator('.reg-metrics').inner_text()
     with page.expect_download() as download:
         page.locator('[data-reg="export"]').click()
@@ -175,10 +185,24 @@ def exercise_ui(page,url):
         open_route(page,url,topic)
         assert expected in page.locator('.calc-output').inner_text(),topic
     open_route(page,url,'equipment')
+    page.get_by_role('button',name='Non-productive time').click()
+    expect(page.locator('.excavation-readout')).to_contain_text('10 min')
+    page.get_by_role('button',name='Rental billing').click()
+    expect(page.locator('.excavation-readout')).to_contain_text('7 days')
+    expect(page.locator('.rounded-shift')).to_have_attribute('style','--worked-share:25%')
     page.locator('[name="production"]').fill('0')
     assert 'Check the input' in page.locator('.calc-status').inner_text()
     page.locator('[name="production"]').fill('60')
     assert '$6,400.00' in page.locator('.calc-output').inner_text()
+    open_route(page,url,'bid-leveling')
+    expect(page.locator('.bid-readout')).to_contain_text('$42,000')
+    page.get_by_role('button',name='Level the bids').click()
+    expect(page.locator('.bid-readout')).to_contain_text('Lowest leveled bid · C')
+    expect(page.locator('.bid-readout')).to_contain_text('$45,800')
+    open_route(page,url,'overhead')
+    page.get_by_role('button',name='Allocate to Project Alpha').click()
+    expect(page.locator('.allocation-readout')).to_contain_text('$125,000')
+    expect(page.locator('.allocation-readout')).to_contain_text('$1,125,000')
 
     exercise_builder(page,url)
     open_route(page,url,'scenario')
@@ -189,9 +213,16 @@ def exercise_ui(page,url):
     assert 'At P85' in page.locator('.confidence-description').inner_text()
     open_route(page,url,'riskcase')
     expect(page.locator('.lesson-section .calculation-total')).to_contain_text('$93,000')
+    expect(page.locator('[data-risk-mode="expected"]')).to_have_count(4)
+    expect(page.locator('.funding-outcome')).to_contain_text('$87,440')
+    page.locator('[data-case="0"]').click()
+    expect(page.locator('[data-risk-mode="excluded"]')).to_have_count(4)
+    expect(page.locator('.funding-outcome')).to_contain_text('$210,440')
     page.locator('[data-case="2"]').click()
     assert 'R1, R2 and R3' in page.locator('.scenario-output').inner_text()
-    assert '$49,560' in page.locator('.instrument').last.inner_text()
+    expect(page.locator('.funding-outcome')).to_contain_text('$49,560')
+    expect(page.locator('[data-risk-mode="actual"]')).to_have_count(3)
+    expect(page.locator('[data-risk-id="R4"]')).to_contain_text('Outside this scenario')
     open_route(page,url,'abc')
     expect(page.locator('h1')).to_have_text('Cost drivers')
 
@@ -214,6 +245,9 @@ def exercise_ui(page,url):
     open_route(page,url,'dna')
     page.get_by_role('button',name='Generator and fuel').click()
     assert 'Semi-variable' in page.locator('.classification-result').inner_text()
+    page.get_by_label('Classification lens').select_option('trace')
+    expect(page.locator('.classification-result')).to_contain_text('Direct if dedicated')
+    assert 'Semi-variable' not in page.locator('.classification-result').inner_text()
     page.set_viewport_size({'width':390,'height':844})
     open_route(page,url,'resources')
     examples=page.locator('.worked-example')
@@ -282,6 +316,14 @@ def exercise_builder_fallback(browser,url):
     expect(viewport.locator('[data-rotate]')).to_be_hidden()
     page.get_by_role('button',name='Excavation equipment').tap()
     expect(page.locator('.builder-subtotal')).to_contain_text('$6,400.00')
+    for route,kind in [('dna','refinery'),('equipment','excavation'),('riskcase','risk')]:
+        open_route(page,url,route)
+        scene=page.locator(f'[data-scene="{kind}"]')
+        scene.scroll_into_view_if_needed()
+        expect(scene).to_have_attribute('data-scene-status','fallback')
+        assert any(req.endswith(f'/assets/graphics/{kind}-study.webp') for req in requests),kind
+    page.locator('[data-case="2"]').tap()
+    expect(page.locator('.funding-outcome')).to_contain_text('$49,560')
     assert not any('/scripts/vendor/' in req for req in requests)
     page.close()
 

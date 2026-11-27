@@ -422,8 +422,7 @@ export default {
         ],
       ),
       note('The team prioritizes a fixed-price hardware quote.'),
-      instrument('case-scenarios'),
-      instrument('case-budget'),
+      instrument('case-room'),
       worked(
         'Step 4 · Reserve movement',
         {

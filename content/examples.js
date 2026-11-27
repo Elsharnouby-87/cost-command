@@ -31,11 +31,25 @@ export const sensitivity = [
   { label: 'Software licensing', low: -5000, high: 5000 },
 ];
 export const scenarios = [
-  { label: 'Best case', value: 970000, text: 'Clean migration finishes early and no risks trigger.' },
-  { label: 'Base case', value: 1093000, text: 'The base estimate plus the $93,000 expected exposure.' },
+  {
+    label: 'Best case',
+    value: 970000,
+    mode: 'none',
+    riskIds: [],
+    text: 'Clean migration finishes early and no risks trigger.',
+  },
+  {
+    label: 'Base case',
+    value: 1093000,
+    mode: 'expected',
+    riskIds: ['R1', 'R2', 'R3', 'R4'],
+    text: 'The base estimate plus the $93,000 expected exposure.',
+  },
   {
     label: 'Downside',
     value: 1230000,
+    mode: 'actual',
+    riskIds: ['R1', 'R2', 'R3'],
     text: 'R1, R2 and R3 occur together, adding $230,000 to the base estimate.',
   },
 ];
@@ -63,3 +77,11 @@ export const bidRows = [
   { label: 'B', quote: 44500, cleanup: 0, lift: 1800 },
   { label: 'C', quote: 45800, cleanup: 0, lift: 0 },
 ];
+
+export const overheadExample = {
+  pool: 1_000_000,
+  annualDirect: 6_500_000,
+  annualField: 1_500_000,
+  direct: 800_000,
+  field: 200_000,
+};

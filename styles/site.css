@@ -1,6 +1,7 @@
 @import './learning.css';
 @import './instruments.css';
 @import './builder.css';
+@import './experiences.css';
 
 :root {
   color-scheme: light;

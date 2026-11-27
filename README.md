@@ -20,5 +20,6 @@ GitHub Pages serves the root of `main` directly. Assets use relative URLs and le
 - `styles/site.css` contains the site shell and loads the lesson, instrument and Cost Builder styles.
 - `assets/` contains the local branding and conceptual industrial scenes.
 - Cost Builder loads its 3D model when the viewer approaches the viewport. Its local Three.js dependency is licensed under MIT in `scripts/vendor/`. A static preview and the same cost controls are available without WebGL 2. Motion follows the system preference.
+- The refinery, excavator and ERP decision-room scenes also load near the viewport through `scripts/scenes.js`. Their previews are local and their lesson controls work with reduced motion or without WebGL 2.
 
 The industrial scenes are conceptual. The project is an independent study guide.

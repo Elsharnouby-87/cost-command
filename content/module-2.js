@@ -202,6 +202,7 @@ export default {
           ['Cost per cubic meter', '$6,400 ÷ 3,000 m³', '$2.13/m³', true],
         ],
       }),
+      instrument('excavation-scene'),
       instrument('equipment'),
     ),
     topic(
@@ -593,6 +594,7 @@ export default {
       note(
         'The separate $2 million forecast in the course illustrates how to establish a corporate pool. The Project Alpha example uses the pool in the table above.',
       ),
+      instrument('overhead-flow'),
       instrument('overhead'),
     ),
     topic(
