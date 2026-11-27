@@ -71,112 +71,57 @@ const assets = [
   },
 ];
 
-export function renderRefinery() {
-  return panel(
-    'Explore costs inside the refinery',
-    `<div data-classification>
-    <div class="visual-stage">
-      ${sceneMarkup('refinery', 'Conceptual refinery layout')}
-      <span class="visual-stage-label" aria-hidden="true"></span>
-    </div>
-    <div class="visual-controls" role="group" aria-label="Refinery cost items">
-      ${assets.map(({ id, name }, index) => `<button type="button" data-asset="${id}" aria-pressed="${index === 0}">${esc(name)}</button>`).join('')}
-    </div>
-    <p class="course-note">Select a highlighted asset in the 3D scene or use the buttons below the model. Each lens describes a different way of classifying the same cost item.</p>
-    <div class="refinery-tools">
-    <label>Classification lens <select></select></label>
-    <label>Explore across assets <select data-filter><option value="all">All assets</option><option value="behavior">Cost behavior</option><option value="trace">Traceability</option><option value="function">Function</option><option value="nature">Nature</option><option value="product">Product or period</option><option value="accounting">Accounting period</option><option value="normality">Normality</option><option value="control">Controllability</option><option value="timing">Timing</option></select></label>
-    <button type="button" data-focus aria-pressed="false">Focus selected asset</button><button type="button" data-flow>Trace illustrative pipe route</button>
-    </div>
-    <p data-filter-summary aria-live="polite"></p>
-    <div class="classification-result visual-readout" aria-live="polite"></div>
-    <section class="refinery-cost-demo">
-      <h3>See how activity changes cost</h3>
-      <p>Course cost-behavior example: Y = 500 + 8.33X. This is an illustrative labor-hour model, not actual refinery operating costs.</p>
-      <label>Labor hours <input data-hours type="range" min="0" max="120" step="1" value="60"></label>
-      <div class="refinery-cost-track" aria-hidden="true"><i data-fixed></i><i data-variable></i></div>
-      <div class="refinery-cost-values" aria-live="polite"></div>
-      <p>Fixed cost stays constant; variable cost rises with activity. The slider is an illustrative range, not a validated operating range.</p>
-      <a href="#lab">Explore the full cost behavior lesson →</a>
-    </section>
-  </div>`,
-    'Choose the equipment or the cost item, then use a classification lens to see how that cost is treated.',
-  );
+
+const teaching = {
+ compressor: ['What are we paying for?', 'A dedicated equipment package', ['Project work package','Compressor purchase','Benefits across periods']],
+ office: ['Can we trace the cost to one job?', 'Shared office rent', ['Project A','Shared office rent','Project B']],
+ generator: ['What changes when operating hours rise?', 'Rental plus fuel', ['Fixed rental','Fuel varies with hours','Combined cost']],
+ welding: ['Is this part of normal production?', 'Rework after a failed weld', ['Original weld','Failed weld','Rework']],
+ shutdown: ['When is the cost determined?', 'Actual spending versus an estimate', ['Last year: actual','Time passes','Next year: estimate']]
+};
+const symbols={compressor:'⚙',office:'▦',generator:'ϟ',welding:'◇',shutdown:'◷'};
+function diagram(id){
+ const labels=teaching[id][2];
+ const arrows=id==='office'?'←':'→';
+ return '<div class="refinery-diagram" data-kind="'+id+'" aria-label="'+esc(labels.join(', '))+'">'+labels.map((v,i)=>'<div class="refinery-node"><span aria-hidden="true">'+(id==='shutdown'?['◷','→','▤'][i]:id==='generator'?['▰','ϟ','Σ'][i]:id==='welding'?['✓','×','↻'][i]:id==='office'?['▦','⌂','▦'][i]:['▤','⚙','◷'][i])+'</span><strong>'+esc(v)+'</strong></div>').join('<span class="refinery-arrow" aria-hidden="true">'+arrows+'</span>')+'</div>';
 }
-
-export function mountRefinery(element) {
-  const buttons = [...element.querySelectorAll('[data-asset]')];
-  const select = element.querySelector('select');
-  const filter = element.querySelector('[data-filter]');
-  const focus = element.querySelector('[data-focus]');
-  const hours = element.querySelector('[data-hours]');
-  let focused = false;
-  let traceFlow = false;
-  const flow = element.querySelector("[data-flow]");
-  const money = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
-  function updateCost() {
-    const x = hours.valueAsNumber;
-    const fixed = 500;
-    const variable = 8.33*x;
-    const total = fixed+variable;
-    element.querySelector('[data-fixed]').style.width = (fixed/total*100)+'%';
-    element.querySelector('[data-variable]').style.width = (variable/total*100)+'%';
-    element.querySelector('.refinery-cost-values').innerHTML = '<div><small>Activity</small><strong>'+x+' h</strong></div><div><small>Fixed</small><strong>'+money.format(fixed)+'</strong></div><div><small>Variable</small><strong>'+money.format(variable)+'</strong></div><div><small>Total</small><strong>'+money.format(total)+'</strong></div>';
-  }
-  hours.addEventListener('input',updateCost);
-  updateCost();
-  const readout = element.querySelector('.classification-result');
-  const stageLabel = element.querySelector('.visual-stage-label');
-  let current = assets[0];
-  const scene = mountScene(element.querySelector('[data-scene]'), chooseAsset);
-
-  function showLens() {
-    const entries = Object.entries(current.lenses).filter(
-      ([key]) => select.value === 'all' || key === select.value,
-    );
-    readout.innerHTML = `<h3>${esc(current.name)}</h3><div class="lens-grid">${entries
-      .map(
-        ([key, [label, text]]) =>
-          `<div><small>${esc(lenses[key])}</small><strong>${esc(label)}</strong><p>${esc(text)}</p></div>`,
-      )
-      .join('')}</div>`;
-  }
-
-  function chooseAsset(id, animate = true) {
-    const selected = assets.find((asset) => asset.id === id);
-    if (!selected || (filter.value !== 'all' && !selected.lenses[filter.value])) return;
-    current = selected;
-    const previousLens = select.value;
-    const keys = ['all', ...Object.keys(current.lenses)];
-    select.innerHTML = keys.map((key) => `<option value="${key}">${esc(lenses[key])}</option>`).join('');
-    if (keys.includes(previousLens)) select.value = previousLens;
-    buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.asset === id)));
-    stageLabel.textContent = `${current.name} · ${Object.keys(current.lenses).length} classification lenses`;
-    scene.show({ asset: id, focused, traceFlow, matches: assets.filter(a=>filter.value==='all'||a.lenses[filter.value]).map(a=>a.id) }, animate);
-    showLens();
-  }
-
-  buttons.forEach((button) => button.addEventListener('click', () => chooseAsset(button.dataset.asset)));
-  select.addEventListener('change', showLens);
-  filter.addEventListener('change',()=>{
-    const matching=assets.filter(a=>filter.value==='all'||a.lenses[filter.value]);
-    buttons.forEach(b=>{b.disabled=!matching.some(a=>a.id===b.dataset.asset);});
-    element.querySelector('[data-filter-summary]').textContent=matching.length+' of '+assets.length+' assets have an example for this lens.';
-    if (matching.length) chooseAsset(matching.some(a=>a.id===current.id)?current.id:matching[0].id);
-  });
-  flow.addEventListener('click',()=>{
-    traceFlow=true;
-    focused=false;
-    focus.setAttribute('aria-pressed','false');
-    focus.textContent='Focus selected asset';
-    chooseAsset(current.id);
-  });
-  focus.addEventListener('click',()=>{
-    focused=!focused;
-    focus.setAttribute('aria-pressed',String(focused));
-    focus.textContent=focused?'Return to plant overview':'Focus selected asset';
-    chooseAsset(current.id);
-  });
-  chooseAsset(current.id, false);
-  return scene.dispose;
+export function renderRefinery(){
+ return panel('Explore costs inside the refinery',`<div data-classification class="refinery-learning">
+ <p>Choose one cost item. See where it belongs, then discover the different ways to classify it.</p>
+ <h3 class="refinery-step">01 · Choose a cost item</h3>
+ <div class="visual-controls refinery-items" role="group" aria-label="Refinery cost items">${assets.map(a=>`<button type="button" data-asset="${a.id}" aria-pressed="false"><span aria-hidden="true">${symbols[a.id]}</span>${esc(a.name)}</button>`).join('')}</div>
+ <div class="visual-stage">${sceneMarkup('refinery','Conceptual refinery layout')}<span class="visual-stage-label" aria-hidden="true"></span></div>
+ <div class="refinery-view-actions"><button type="button" data-focus aria-pressed="false">Focus on item</button><button type="button" data-flow aria-pressed="false">Trace pipe route</button></div>
+ <h3 class="refinery-step">02 · Understand the cost</h3>
+ <div data-explanation></div>
+ <h3 class="refinery-step">03 · See its classifications</h3>
+ <p>One cost can have several valid classifications, depending on the question you ask.</p>
+ <div class="classification-result visual-readout" aria-live="polite"></div>
+ <details class="refinery-compare"><summary>Compare classifications across all items</summary><div data-compare></div></details>
+ <a class="refinery-next" href="#lab">Next: explore how costs change with activity →</a>
+ </div>`,'Select an item using the buttons or the 3D scene. All applicable classifications are shown automatically.');
+}
+export function mountRefinery(element){
+ const buttons=[...element.querySelectorAll('[data-asset]')];
+ const focus=element.querySelector('[data-focus]'), flow=element.querySelector('[data-flow]');
+ const readout=element.querySelector('.classification-result');
+ let current=assets[0], focused=false, traceFlow=false;
+ const scene=mountScene(element.querySelector('[data-scene]'),chooseAsset);
+ function showScene(animate=true){scene.show({asset:current.id,focused,traceFlow},animate);}
+ function chooseAsset(id,animate=true){
+ const next=assets.find(a=>a.id===id); if(!next)return;
+ current=next;traceFlow=false;flow.setAttribute('aria-pressed','false');
+ buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.asset===id)));
+ element.querySelector('.visual-stage-label').textContent=current.name;
+ const [question,context]=teaching[id];
+ element.querySelector('[data-explanation]').innerHTML='<h4>'+esc(question)+'</h4><p>'+esc(context)+'</p>'+diagram(id);
+ readout.innerHTML='<div class="lens-grid">'+Object.entries(current.lenses).map(([key,[label,description]])=>'<div><small>'+esc(lenses[key])+'</small><strong>'+esc(label)+'</strong><p>'+esc(description)+'</p></div>').join('')+'</div>';
+ showScene(animate);
+ }
+ buttons.forEach(b=>b.addEventListener('click',()=>chooseAsset(b.dataset.asset)));
+ focus.addEventListener('click',()=>{focused=!focused;traceFlow=false;flow.setAttribute('aria-pressed','false');focus.setAttribute('aria-pressed',String(focused));focus.textContent=focused?'Show whole refinery':'Focus on item';showScene();});
+ flow.addEventListener('click',()=>{traceFlow=!traceFlow;focused=false;focus.setAttribute('aria-pressed','false');focus.textContent='Focus on item';flow.setAttribute('aria-pressed',String(traceFlow));showScene();});
+ element.querySelector('[data-compare]').innerHTML=Object.entries(lenses).filter(([k])=>k!=='all').map(([k,label])=>'<section><h4>'+esc(label)+'</h4>'+assets.filter(a=>a.lenses[k]).map(a=>'<p><strong>'+esc(a.name)+'</strong> — '+esc(a.lenses[k][0])+'</p>').join('')+'</section>').join('');
+ chooseAsset(current.id,false);
+ return scene.dispose;
 }
