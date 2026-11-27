@@ -1,0 +1,222 @@
+"""Run browser checks locally or against the GitHub Pages deployment."""
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from os import environ
+from pathlib import Path
+from threading import Thread
+from urllib.parse import urlparse
+
+from playwright.sync_api import expect, sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+MODULES = ['home', 'm2', 'm3']
+TOPICS = [
+    'foundation','dna','drivers','lab','high-low','regression','profit',
+    'labor','equipment','bid-leveling','resources','productivity','overhead','support',
+    'accuracy','cost-builder','identify','matrix','quantify','reserves','maturity','scenario','riskcase',
+]
+WIDTHS = [320,375,390,430,768,1024,1440,1920]
+CAPTURES = {
+    'high-low': [('High_Low', '.instrument')],
+    'regression': [('Regression', '.instrument')],
+    'bid-leveling': [('Bid_Leveling', '.instrument')],
+    'cost-builder': [('Cost_Builder', '.instrument')],
+    'matrix': [('Risk_Matrix', '.instrument')],
+    'quantify': [('Confidence_Curve', '[data-confidence]')],
+    'scenario': [('Tornado_Diagram', '.instrument')],
+    'riskcase': [('Risk_Register', '.instrument:nth-of-type(1)'),
+                 ('Funding_Waterfall', '.instrument:nth-of-type(3)')],
+}
+
+
+class QuietHandler(SimpleHTTPRequestHandler):
+    def log_message(self, *_):
+        pass
+
+
+def open_route(page, url, route):
+    page.goto(f'{url}#{route}', wait_until='load')
+    page.locator('main h1').wait_for()
+    if route in MODULES:
+        page.locator('.hero-scene img').evaluate('image => image.decode()')
+    if route in TOPICS:
+        assert page.locator(f'[data-topic="{route}"]').count()==1, route
+
+
+def verify_layout(page, route, width):
+    checks = page.evaluate("""() => ({
+      viewport: innerWidth, document: document.documentElement.scrollWidth,
+      ids: Array.from(document.querySelectorAll('[id]'), el=>el.id),
+      brokenImages:[...document.images].filter(img=>!img.complete || !img.naturalWidth).map(img=>img.src),
+      main: document.querySelectorAll('main h1').length,
+      views: document.querySelectorAll('article[data-topic]').length,
+      outside: [...document.querySelectorAll('h1, .concepts h3, .callout, .brand')]
+        .map(el=>[el.textContent,el.getBoundingClientRect()])
+        .filter(([,rect])=>rect.width && (rect.right>innerWidth+1 || rect.left< -1))
+        .map(([text])=>text)
+    })""")
+    assert abs(checks['document']-checks['viewport'])<=1, (route,width,checks)
+    assert len(checks['ids'])==len(set(checks['ids'])), (route,checks['ids'])
+    assert not checks['brokenImages'], (route,checks['brokenImages'])
+    assert checks['main']==1 and checks['views']==(route in TOPICS), (route,checks['views'])
+    assert not checks['outside'], (route,width,checks['outside'])
+
+
+def exercise_ui(page,url):
+    open_route(page,url,'home')
+    page.locator('#modules a[href="#m2"]').click()
+    expect(page.locator('h1')).to_contain_text('Build the')
+    page.locator('a.primary').click()
+    expect(page.locator('h1')).to_have_text('Labor cost estimation')
+    page.locator('.pagination a').last.click()
+    expect(page.locator('h1')).to_have_text('Equipment cost estimation')
+    page.go_back()
+    expect(page.locator('h1')).to_have_text('Labor cost estimation')
+    page.go_forward()
+    expect(page.locator('h1')).to_have_text('Equipment cost estimation')
+    page.get_by_role('button',name='Search course').click()
+    page.locator('#search-field').fill('tornado')
+    page.locator('#search-results a[href="#scenario"]').click()
+    expect(page.locator('h1')).to_have_text('Sensitivity & scenarios')
+    page.get_by_role('button',name='Glossary').click()
+    page.locator('#search-field').fill('allocation base')
+    assert 'Allocation base' in page.locator('#search-results').inner_text()
+    page.keyboard.press('Escape')
+    expect(page.locator('dialog')).not_to_be_visible()
+    page.get_by_role('button',name='Formulas').click()
+    page.locator('#search-field').fill('weighted effort')
+    expect(page.locator('#search-results a').filter(has_text='PERT weighted effort')).to_be_visible()
+    assert page.locator('#search-results math').count()>=1
+    page.keyboard.press('Escape')
+    expect(page.get_by_role('button',name='Formulas')).to_be_focused()
+
+    open_route(page,url,'regression')
+    assert '$8.72' in page.locator('.reg-metrics').inner_text()
+    assert page.locator('.plot:visible .residual').count()==10
+    page.locator('[name="residuals"]').uncheck()
+    assert page.locator('.plot:visible .residual').count()==0
+    page.locator('[name="forecast"]').fill('5000')
+    assert 'within the observations' in page.locator('.reg-forecast').inner_text()
+    page.locator('.data-tools summary').click()
+    page.locator('[name="csv"]').set_input_files({'name':'observations.csv','mimeType':'text/csv','buffer':b'activity,cost\n1,100\n2,200\n3,300'})
+    page.get_by_text('3 observations imported.').wait_for()
+    assert '$100.00' in page.locator('.reg-metrics').inner_text()
+    with page.expect_download() as download:
+        page.locator('[data-reg="export"]').click()
+    assert Path(download.value.path()).read_text().splitlines()==['activity,cost','1,100','2,200','3,300']
+    page.locator('[data-reg="add"]').click()
+    assert page.locator('.editable-wrap tbody tr').count()==4
+    page.get_by_role('button',name='Remove observation 4').click()
+    page.locator('[data-reg="reset"]').click()
+    assert page.locator('.editable-wrap tbody tr').count()==10
+
+    open_route(page,url,'matrix')
+    assert page.locator('.risk-grid button').count()==25
+    page.locator('[data-p="2"][data-i="5"]').click()
+    assert 'High / Medium' in page.locator('.matrix-output').inner_text()
+    page.locator('select[name="Probability"]').select_option('1')
+    assert 'Low' in page.locator('.matrix-output').inner_text()
+
+    for topic,expected in [
+        ('labor','$21.48/h'),('equipment','$6,400.00'),('resources','$3,960.00'),
+        ('overhead','$1,125,000.00'),('quantify','$20,000.00'),('reserves','$1,180,440.00'),
+    ]:
+        open_route(page,url,topic)
+        assert expected in page.locator('.calc-output').inner_text(),topic
+    open_route(page,url,'equipment')
+    page.locator('[name="production"]').fill('0')
+    assert 'Check the input' in page.locator('.calc-status').inner_text()
+    page.locator('[name="production"]').fill('60')
+    assert '$6,400.00' in page.locator('.calc-output').inner_text()
+
+    open_route(page,url,'cost-builder')
+    assert '$61,387.20' in page.locator('.builder-output').inner_text()
+    page.locator('[data-stage="1"]').click()
+    assert '$52,200.00' in page.locator('.builder-output').inner_text()
+    assert page.locator('.assembly-figure i.visible').count()==2
+    open_route(page,url,'scenario')
+    page.locator('[name="sensitivity"]').select_option('low')
+    assert page.locator('.high-side').count()==0
+    open_route(page,url,'quantify')
+    page.locator('[name="confidence"]').select_option('85')
+    assert 'At P85' in page.locator('.confidence-description').inner_text()
+    open_route(page,url,'riskcase')
+    page.locator('[data-case="2"]').click()
+    assert 'R1, R2 and R3' in page.locator('.scenario-output').inner_text()
+    assert '$49,560' in page.locator('.instrument').last.inner_text()
+    open_route(page,url,'abc')
+    expect(page.locator('h1')).to_have_text('Cost drivers')
+
+    open_route(page,url,'profit')
+    for field,value in [('price','25'),('cost','15'),('qty','4')]:
+        page.locator(f'[name="{field}"]').fill(value)
+    assert '$40.00' in page.locator('.calc-output').inner_text()
+    open_route(page,url,'lab')
+    assert '$999.80' in page.locator('.calc-output').inner_text()
+    page.locator('[name="activity"]').fill('0')
+    assert 'Unavailable at zero hours' in page.locator('.calc-output').inner_text()
+    open_route(page,url,'productivity')
+    assert '81.25%' in page.locator('.shift-result').inner_text()
+    page.locator('[name="worked"]').fill('7')
+    assert '87.5%' in page.locator('.shift-result').inner_text()
+    open_route(page,url,'dna')
+    page.get_by_role('button',name='Generator and fuel').click()
+    assert 'Semi-variable' in page.locator('.classification-result').inner_text()
+    page.set_viewport_size({'width':390,'height':844})
+    open_route(page,url,'m3')
+    page.locator('#topic-select').select_option('riskcase')
+    expect(page.locator('h1')).to_have_text('Integrated risk case study')
+    assert page.evaluate('window.scrollY')==0
+    page.emulate_media(reduced_motion='reduce')
+    open_route(page,url,'m3')
+    page.locator('.hero-scene.in-view').wait_for()
+    assert page.locator('.callout').first.evaluate("el => parseFloat(getComputedStyle(el).animationDuration)<.02")
+    assert page.locator('.hero-scene img').evaluate('el=>el.naturalWidth>0')
+
+
+def main():
+    server = None
+    url = environ.get('COURSE_URL')
+    if not url:
+        handler = partial(QuietHandler,directory=str(ROOT))
+        server = ThreadingHTTPServer(('127.0.0.1',0),handler)
+        Thread(target=server.serve_forever,daemon=True).start()
+        url=f'http://127.0.0.1:{server.server_port}/'
+    capture = environ.get('CAPTURE_DIR')
+    out = Path(capture) if capture else None
+    if out:
+        out.mkdir(parents=True,exist_ok=True)
+    with sync_playwright() as p:
+        browser=p.chromium.launch(executable_path=environ.get('CHROMIUM_PATH'),args=['--no-sandbox'])
+        page=browser.new_page(viewport={'width':1440,'height':1000},accept_downloads=True)
+        page.set_default_timeout(10000)
+        issues=[]
+        third_party=[]
+        origin=urlparse(url).netloc
+        page.on('pageerror',lambda e:issues.append(str(e)))
+        page.on('console',lambda m:issues.append(m.text) if m.type=='error' else None)
+        page.on('response',lambda r:issues.append(f'{r.status}: {r.url}') if r.status>=400 else None)
+        page.on('requestfailed',lambda r:issues.append(f'{r.failure}: {r.url}') if r.failure!='net::ERR_ABORTED' else None)
+        page.on('request',lambda r:third_party.append(r.url) if urlparse(r.url).netloc not in (origin,'') else None)
+        for width in WIDTHS:
+            page.set_viewport_size({'width':width,'height':1000 if width>768 else 844})
+            for route in MODULES+TOPICS:
+                open_route(page,url,route)
+                verify_layout(page,route,width)
+                if out and route in MODULES and width in (390,1440):
+                    number=MODULES.index(route)+1
+                    page.screenshot(path=out/f'Module_{number}_{"Mobile" if width==390 else "Desktop"}.png',animations='disabled')
+                if out and width==1440:
+                    for label,selector in CAPTURES.get(route,[]):
+                        page.locator(selector).screenshot(path=out/f'{label}.png',animations='disabled')
+            print(f'{width}px: {len(MODULES)+len(TOPICS)} routes passed',flush=True)
+        exercise_ui(page,url)
+        assert not issues,issues
+        assert not third_party,third_party
+        print('Interactions, downloads, reduced motion, request and console checks passed.',flush=True)
+    if server:
+        server.shutdown()
+
+
+if __name__=='__main__':
+    main()

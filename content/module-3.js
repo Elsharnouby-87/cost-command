@@ -1,0 +1,97 @@
+import { topic, prose, cards, flow, table, note, formula, instrument } from './blocks.js';
+
+export default {
+  number: 3, id: 'm3', title: 'Risk & Contingency Assessment',
+  hero: ['See the', 'Uncertainty.'], subtitle: 'Turn cost threats into visible exposure, compare scenarios and see what the authorized budget can absorb.',
+  alt: 'Industrial decision room with a violet-lit control table and a process equipment hologram',
+  scene: 'control-room', callouts: [['Risk matrix','matrix'],['Budget confidence','quantify'],['Reserves','reserves']],
+  start: 'identify', feature: 'riskcase', featureLabel: 'Open the integrated case', featureTitle: 'How much budget is enough?',
+  featureText: 'Follow the original ERP migration case from the risk register to the authorized budget and the downside funding gap.',
+  summary: 'Identify cost risks, rank them and quantify their exposure. Use sensitivity, scenarios and reserve governance to test whether the budget can cover them.',
+  topics: [
+    topic('identify','Risk identification','Look for anything that could cause cost to exceed the estimate. Map the trigger and how it reaches the ledger, then capture it in the risk register.',
+      'Record the assumption, risk event, probability and financial impact before deciding how to fund the exposure.',
+      cards('Cost risk map',[
+        ['Scope & estimates','Vague deliverables, optimistic assumptions, estimating errors and scope creep can force rework or extra scope.'],
+        ['Schedule','Slippage can extend overhead burn, require overtime or trigger delay penalties.'],
+        ['Procurement & supply','Prices, material shortages, shipping and contractual terms can change direct costs.'],
+        ['Resource & labor','Turnover, shortages, wage inflation and reduced productivity affect effort or rates.'],
+        ['Macro & finance','Currency, interest rates and taxes can increase delivered costs or financing requirements.'],
+        ['Regulation & compliance','Permits, new requirements and environmental penalties can change timing and cost.']]),
+      cards('Two routes to the ledger',[
+        ['Direct impact','Costs tied to deliverables or corrective work, such as rework, scrap, rush freight and subcontract change orders.'],
+        ['Indirect impact','Extended rentals, storage, temporary accommodation and project office overhead when the schedule or operating arrangements change.']]),
+      flow('Techniques for finding risks',[
+        ['Test assumptions','Review estimate assumptions such as vendor quote expiry and people availability.'],
+        ['Review historical evidence','Use close-out accounts and lessons learned to detect repeated overruns.'],
+        ['Audit contracts and scope','Look for escalation clauses, uncapped liabilities, pass-through costs and unclear obligations.'],
+        ['Run a risk workshop','Use a Risk Breakdown Structure (RBS) to guide workshop input from finance, procurement and operations.'],
+        ['Use three-point estimates','Ask for optimistic, most likely and pessimistic estimates. A wide spread flags a line item for closer review.']])),
+    topic('matrix','Probability & impact','Use a common 1–5 likelihood rating and a common 1–5 financial impact rating. Their product sets the response priority in the course matrix.',
+      'A matrix rating prioritizes management attention. Use the dollar exposure methods in the next topic to size funding.',
+      formula('Matrix rating','Rating','Probability rating × Impact rating','Multiply the two ordinal integers. The result is dimensionless and ranges from 1 to 25.'),
+      instrument('matrix'),
+      table('Rating scales · course example on a $500,000 budget',['Level','Probability of occurrence','Cost impact'],[
+        ['1','Rare, <10%','Negligible, <1% or <$5,000'],['2','Unlikely, 10–30%','Minor, 1–3% or $5,000–$15,000'],
+        ['3','Moderate, 31–50%','Moderate, 3–7% or $15,000–$35,000'],['4','Likely, 51–80%','Major, 7–15% or $35,000–$75,000'],['5','Almost certain, >80%','Severe, >15% or >$75,000']]),
+      note('The original impact brackets share some endpoints and the probability bands use whole percentages. Select the agreed rating directly at a boundary.')),
+    topic('quantify','Risk quantification','Quantitative analysis estimates dollar exposure and budget confidence. Use the method that matches the uncertainty you are trying to represent.',
+      'EMV is an average of possible costs. A percentile is a funding level associated with a modeled probability.',
+      table('Qualitative and quantitative assessment',['Comparison','Qualitative','Quantitative'],[
+        ['Goal','Rank and prioritize risks','Estimate dollar exposure, reserves and confidence'],
+        ['Outputs','Priority ratings and matrix colors','EMV, dollar ranges and P50/P80 budgets'],
+        ['Inputs','Team judgment and approximate thresholds','Past costs, vendor quotes and three-point inputs'],
+        ['Where useful','Quick reviews or small budgets','Large projects, tight margins or executive decisions']]),
+      formula('Expected monetary value','EMV','p × I','p is the probability as a fraction. I is the dollar impact if the risk occurs. Multiply 0.40 × $50,000 for $20,000.'),
+      instrument('emv'),
+      prose('Discrete events','Sum the EMVs of registered risks to obtain expected financial exposure. A 50% probability of losing $100,000 gives a $50,000 EMV, though the actual loss in the example is either $0 or $100,000. Joint events can drive a much higher downside than the summed expectation.'),
+      formula('Three-point weighted cost','E','(O + 4M + P) ÷ 6','Use optimistic, most likely and pessimistic costs for an uncertain line item. Their standard deviation proxy in the course is (P − O) ÷ 6. See the original worked effort example in Module 2.'),
+      instrument('decision'),
+      prose('Monte Carlo simulation','Repeatedly sample uncertain cost inputs to produce possible project costs. The course describes 1,000 to 10,000+ runs and a cumulative curve showing the modeled probability of finishing at or below each budget.',
+        'P50 corresponds to 50% of outcomes at or below the budget. P80 or P85 corresponds to 80% or 85%. The course uses the cost difference between P80 and P50 as one way to express contingency above a P50 base.'),
+      instrument('confidence'),
+      note('The curve shows the method schematically. Budget positions have no dollar scale because the course does not specify a full set of distributions and dependencies.')),
+    topic('reserves','Contingency & management reserve','The two reserves cover different exposures and sit at different levels of budget authority. Contingency funds identified risks; management reserve funds unforeseen shocks under change control.',
+      'Contingency sits inside the cost baseline. Management reserve sits above the baseline within the authorized budget.',
+      table('Reserve governance',['Attribute','Contingency','Management reserve'],[
+        ['Risk covered','Identified or known unknowns','Unforeseen or unknown unknowns'],
+        ['Calculation','EMV sums, three-point estimates or percentile gap','Policy-based. Course examples cite 5–10% for standard projects and 10–15%+ for complex or novel work.'],
+        ['Budget position','Inside cost baseline','Outside baseline, inside total budget'],
+        ['Control','Project manager draws for logged risks','Sponsor or steering committee approves formal transfer into the baseline'],
+        ['Examples','A flagged supplier increase, weather delay or minor rework','Unexpected regulatory ban, unprecedented supply failure or newly discovered scope gap']]),
+      formula('Budget layers','Authorized budget','(Base estimate + Contingency) + Management reserve','The sum inside parentheses forms the approved cost baseline.'),
+      instrument('reserve'),
+      prose('Course example · hardware tariff','A 40% chance of a $50,000 tariff gives an EMV of $20,000. If the event occurs, the PM can draw from available aggregate contingency. Its $20,000 EMV is below the $50,000 realized exposure. Review and release unused funds as the exposure expires.')),
+    topic('maturity','Contingency & estimate maturity','Combine explicit risk estimates with engineering maturity. Early estimates commonly carry more uncertainty than estimates supported by defined scope and firm quotes.',
+      'Keep the base estimate free of hidden buffers, then manage the approved buffer as risks expire.',
+      table('Stage-gate ranges illustrated in the course',['Stage','Scope defined','Illustrative contingency'],[
+        ['Concept / feasibility (Class 5)','0–2%','30–50%+'],['Preliminary / design (Class 3)','10–40%','15–30%'],
+        ['Detailed / pre-execution (Class 2)','30–75%','10–15%'],['Final / bid ready (Class 1)','65–100%','5–10%']]),
+      flow('Four rules for managing contingency',[
+        ['Audit hidden padding','Check whether estimates already include buffers before funding the same risk separately.'],
+        ['Control scope changes','Use formal change requests for scope additions. Reserve contingency for uncertainty in approved scope.'],
+        ['Release as risk expires','Tie reserve portions to milestones and release unneeded amounts when the risky phase has passed.'],
+        ['Model FX and inflation','Treat currency and local inflation explicitly for imported goods, foreign contractors or multi-year projects.']])),
+    topic('scenario','Sensitivity & scenarios','Sensitivity changes one input while holding the rest constant. Scenario analysis combines several changes into a plausible future and tests its effect on the budget.',
+      'Use sensitivity to find where mitigation matters. Use combined scenarios to test how much financial protection is available.',
+      prose('One variable at a time','The introductory source example tests a ±15% swing. A 15% increase in steel price adds $120,000, while a 15% increase in software licensing adds $4,000. Investigate or mitigate the drivers that move cost most.',
+        'A tornado ranks inputs by the span between their low and high effects. The full two-sided data below comes from the separate ERP case at a ±20% input test.'),
+      instrument('tornado'),
+      cards('Combine events into scenarios',[
+        ['Upside','Favorable delivery, stable exchange rates or no rework.'],
+        ['Base','Normal execution plus average EMV realizations in the case.'],
+        ['Downside','Several major risks together. The course illustrates permitting delay, currency devaluation and contractor default. Use moderate downside to check contingency and severe downside to inform leadership funding decisions.']]),
+      flow('Risk assessment workflow',[
+        ['Identify','Use a register and RBS.'],['Prioritize','Apply probability × impact.'],['Stress-test','Rank individual drivers.'],['Combine','Compare coherent scenarios.'],['Fund','Size contingency and management reserve.']])),
+    topic('riskcase','Integrated risk case study','The original case is a $1,000,000 enterprise ERP and cloud migration at detailed pre-execution, with some vendor quotes already locked.',
+      'Compare authorized funding to the downside as well as the expected exposure. The course case remains $49,560 below its downside scenario.',
+      instrument('risk-register'),
+      prose('Step 2 · Stress-test','At a ±20% input swing, consultant rates move total cost by −$35,000 to +$55,000. Imported hardware FX moves it by −$15,000 to +$90,000. Software licensing moves it by ±$5,000. The team prioritizes a fixed-price hardware quote.'),
+      instrument('case-scenarios'),
+      instrument('case-budget'),
+      flow('Step 4 · Reserve movement',[
+        ['Month 2 · R1 triggers','The PM draws $40,000 from contingency for the FX surcharge, leaving $53,000.'],
+        ['Month 4 · R2 closes','Release $30,000 of unused contingency after clean migration, leaving $23,000.'],
+        ['Month 5 · Regulatory change','New data-localization law adds a $65,000 local server requirement. The PM requests a management reserve transfer. If approved, $22,440 remains in that reserve.']]))
+  ]
+};
