@@ -868,3 +868,39 @@ main > .overview {
     white-space: nowrap;
   }
 }
+
+
+/* V5 checkpoint 01 — visual identity; no calculation or content changes. */
+:root { --paper:#f4f7f8; --ink:#102538; --muted:#495e70; }
+body[data-module='1'] { --accent:#83e8d5; --accent-dark:#096859; --navy2:#12394a; }
+body[data-module='2'] { --accent:#f4ce83; --accent-dark:#795015; --navy2:#343026; }
+body[data-module='3'] { --accent:#d2c2ff; --accent-dark:#624b96; --navy2:#292548; }
+.site-header { background:linear-gradient(110deg,#fff,#f1f6f7); }
+.brand strong { letter-spacing:.12em; }
+.course-bar { background:#f6faf9ed; box-shadow:0 4px 18px #1025380a; }
+#modules a { border-radius:12px; }
+.hero { position:relative; isolation:isolate; background:radial-gradient(ellipse at 74% 45%,var(--navy2),transparent 72%),#081929; }
+.hero::before { content:''; position:absolute; inset:0; z-index:-1; pointer-events:none; background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px); background-size:44px 44px; mask-image:linear-gradient(90deg,transparent,#000); }
+.hero h1 { letter-spacing:-.065em; text-wrap:balance; }
+.hero-summary { max-width:42ch; }
+.primary { border-radius:12px; box-shadow:0 8px 24px color-mix(in srgb,var(--accent) 19%,transparent); }
+.scene-image img { filter:contrast(1.04) saturate(1.06); }
+.callout { border-radius:10px; background:#102332f2; backdrop-filter:blur(10px); box-shadow:0 12px 30px #03091480; }
+.in-view .callout { animation-duration:7s; }
+.callout:hover,.callout:focus-visible { animation-play-state:paused; }
+.module-map { background:#fff; border:1px solid var(--line); border-radius:18px; padding:clamp(16px,3vw,32px); box-shadow:0 12px 36px #10253808; min-width:0; }
+.module-map li a { border-radius:6px; }
+.feature { background:linear-gradient(145deg,#fff,color-mix(in srgb,var(--accent) 12%,#f4f7f8)); border-radius:18px; box-shadow:0 12px 36px #1025380a; }
+.feature-icon { border-radius:12px; }
+.lesson-title h1 { text-wrap:balance; }
+.lesson-section h2 { text-wrap:balance; }
+.lesson-section { scroll-margin-top:115px; }
+@media(max-width:680px) {
+ .hero h1 { font-size:clamp(40px,11vw,70px); }
+ .hero-summary { max-width:36ch; }
+ .callout { min-height:44px; white-space:normal; max-width:46%; }
+ .hero-scene { margin-inline:-8px; }
+ .module-map { padding:16px; }
+ .hero::before { background-size:32px 32px; }
+}
+@media(prefers-reduced-motion:reduce) { .in-view .callout { animation:none; } }
