@@ -3,6 +3,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from os import environ
 from pathlib import Path
+import re
 from threading import Thread
 from urllib.parse import urlparse
 
@@ -39,6 +40,8 @@ def open_route(page, url, route):
     page.locator('main h1').wait_for()
     if route in MODULES:
         page.locator('.hero-scene img').evaluate('image => image.decode()')
+    if route=='cost-builder':
+        page.locator('.builder-viewport img').evaluate('image => image.decode()')
     if route in TOPICS:
         assert page.locator(f'[data-topic="{route}"]').count()==1, route
 
@@ -134,11 +137,7 @@ def exercise_ui(page,url):
     page.locator('[name="production"]').fill('60')
     assert '$6,400.00' in page.locator('.calc-output').inner_text()
 
-    open_route(page,url,'cost-builder')
-    assert '$61,387.20' in page.locator('.builder-output').inner_text()
-    page.locator('[data-stage="1"]').click()
-    assert '$52,200.00' in page.locator('.builder-output').inner_text()
-    assert page.locator('.assembly-figure i.visible').count()==2
+    exercise_builder(page,url)
     open_route(page,url,'scenario')
     page.locator('[name="sensitivity"]').select_option('low')
     assert page.locator('.high-side').count()==0
@@ -183,6 +182,52 @@ def exercise_ui(page,url):
     assert page.locator('.hero-scene img').evaluate('el=>el.naturalWidth>0')
 
 
+def exercise_builder(page,url):
+    open_route(page,url,'cost-builder')
+    viewport=page.locator('.builder-viewport')
+    viewport.scroll_into_view_if_needed()
+    expect(viewport).to_have_attribute('data-scene-status',re.compile('live|fallback'))
+    expect(page.locator('.builder-subtotal')).to_contain_text('$61,387.20')
+    for index,total in enumerate(('$6,400.00','$52,200.00','$54,810.00','$61,387.20')):
+        button=page.locator(f'[data-stage="{index}"]')
+        button.click()
+        expect(button).to_have_attribute('aria-pressed','true')
+        expect(page.locator('.builder-subtotal')).to_contain_text(total)
+    page.get_by_text('View cumulative breakdown').click()
+    expect(page.locator('.builder-output')).to_contain_text('$61,387.20')
+    page.locator('[data-stage="1"]').press('ArrowRight')
+    expect(page.locator('[data-stage="2"]')).to_be_focused()
+    expect(page.locator('.builder-equation')).to_have_text('$52,200 × 5%')
+    page.get_by_role('button',name='Play assembly').click()
+    expect(page.locator('[data-stage="1"]')).to_have_attribute('aria-pressed','true',timeout=3500)
+    page.get_by_role('button',name='Pause assembly').click()
+    expect(page.get_by_role('button',name='Play assembly')).to_be_visible()
+    rotate=page.get_by_role('button',name='Rotate view')
+    if viewport.get_attribute('data-scene-status')=='live':
+        assert viewport.locator('canvas').evaluate('canvas => canvas.width > 0 && canvas.height > 0')
+        rotate.click()
+
+
+def exercise_builder_fallback(browser,url):
+    page=browser.new_page(viewport={'width':390,'height':844},has_touch=True,reduced_motion='reduce')
+    page.add_init_script("""const original = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function(type, ...args) {
+        return type === 'webgl2' ? null : original.call(this,type,...args);
+      };""")
+    requests=[]
+    page.on('request',lambda req:requests.append(req.url))
+    open_route(page,url,'cost-builder')
+    viewport=page.locator('.builder-viewport')
+    viewport.scroll_into_view_if_needed()
+    expect(viewport).to_have_attribute('data-scene-status','fallback')
+    expect(viewport.locator('img')).to_be_visible()
+    expect(viewport.locator('[data-rotate]')).to_be_hidden()
+    page.get_by_role('button',name='Excavation equipment').tap()
+    expect(page.locator('.builder-subtotal')).to_contain_text('$6,400.00')
+    assert not any('/scripts/vendor/' in req for req in requests)
+    page.close()
+
+
 def main():
     server = None
     url = environ.get('COURSE_URL')
@@ -196,7 +241,8 @@ def main():
     if out:
         out.mkdir(parents=True,exist_ok=True)
     with sync_playwright() as p:
-        browser=p.chromium.launch(executable_path=environ.get('CHROMIUM_PATH'),args=['--no-sandbox'])
+        browser=p.chromium.launch(executable_path=environ.get('CHROMIUM_PATH'),
+                                  args=['--no-sandbox','--enable-unsafe-swiftshader'])
         page=browser.new_page(viewport={'width':1440,'height':1000},accept_downloads=True)
         page.set_default_timeout(10000)
         issues=[]
@@ -220,6 +266,7 @@ def main():
                         page.locator(selector).screenshot(path=out/f'{label}.png',animations='disabled')
             print(f'{width}px: {len(MODULES)+len(TOPICS)} routes passed',flush=True)
         exercise_ui(page,url)
+        exercise_builder_fallback(browser,url)
         assert not issues,issues
         assert not third_party,third_party
         print('Interactions, downloads, reduced motion, request and console checks passed.',flush=True)

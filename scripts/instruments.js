@@ -1,17 +1,17 @@
-import { observations, risks, scenarios, sensitivity, caseBudget, caseGap, emv, budget, equipment,
-  bidRows, leveled, buildCost, labor, pert, overhead, priorities, riskRating, fit, parseCSV } from './math.js';
+import { observations, risks, scenarios, sensitivity, caseBudget, caseGap, emv, budget, equipment, excavationExample,
+  bidRows, leveled, labor, pert, overhead, priorities, riskRating, fit, parseCSV } from './math.js';
 import { esc, num, usd, percent, metrics, legend, tables, plot, stacked, waterfall, panel } from './visuals.js';
+import { builderMarkup, mountCostBuilder } from './cost-builder.js';
 
 const field = (id,label,value='',min=0,max=1e12,step='any')=>({id,label,value,min,max,step});
 const input = ({id,label,value,min,max,step})=>`<label>${esc(label)}<input name="${id}" type="number" min="${min}" max="${max}" step="${step}" value="${value}" required></label>`;
 const form = (fields,name)=>`<form data-tool="${name}" class="calc" novalidate>
   <div class="fields">${fields.map(input).join('')}</div><div class="calc-status" aria-live="polite"></div><div class="calc-output" aria-live="polite"></div></form>`;
 
-const defaultEquipment={qty:3000,production:60,shift:8,rental:400,fuel:25,operator:35,mobilization:600};
 const equipmentFields=[
   ['qty','Work quantity (m³)'],['production','Production rate (m³/h)'],['shift','Billed shift (h/day)'],
   ['rental','Rental rate ($/day)'],['fuel','Fuel & maintenance ($/h)'],['operator','Operator ($/h)'],['mobilization','Mobilization ($)']
-].map(([id,label])=>field(id,label,defaultEquipment[id]));
+].map(([id,label])=>field(id,label,excavationExample[id]));
 const calculatorSpecs={
   profit:{
     title:'Profit calculator', description:'Enter a unit selling price, a unit cost and units sold. These are your inputs.',
@@ -206,12 +206,7 @@ const views={
     <div class="shift-labels"><span>Start of shift</span><span>8 hours</span></div>
     <div class="shift-track"><i></i></div>
     <div class="shift-result" aria-live="polite"></div></div>`, 'Move within the course’s 6.5–7.0 productive-hour example.'),
-  builder:()=>panel('Cost Builder',`<div data-builder>
-    <div class="assembly-figure" aria-hidden="true"><div class="assembly-platform"></div><i></i><i></i><i></i><i></i></div>
-    <div class="assembly" aria-label="Cost layers">
-      ${['Excavation equipment','Electrical subcontract','Contingency','Overhead & profit'].map((layer,i)=>`<button type="button" aria-pressed="${i===3}" data-stage="${i}"><span>${i+1}</span>${layer}</button>`).join('')}
-    </div><div class="builder-output" aria-live="polite"></div></div>`,
-    'Choose a stage to see the included cost layers and cumulative bid amount.'),
+  builder:()=>panel('Cost Builder',builderMarkup(), 'Select a layer to see its contribution to the bid.'),
   matrix:()=>panel('Probability × impact matrix',`<div data-matrix>
     <div class="fields">${radioSelect('Probability',probabilityLabels,4)}${radioSelect('Impact',impactLabels,4)}</div>
     <div class="risk-axis">Cost impact →</div>
@@ -287,21 +282,6 @@ export function mountInstruments(root) {
     };
     slider.oninput=show;show();
   });
-  root.querySelectorAll('[data-builder]').forEach(el=>{
-    const buttons=[...el.querySelectorAll('button')];
-    const directEquipment=equipment(defaultEquipment).cost;
-    const sub=leveled(bidRows.at(-1));
-    const built=buildCost(directEquipment,sub,.05,.12);
-    const parts=[{label:'Excavation equipment',value:directEquipment,tone:'blue'},{label:'Electrical subcontract',value:sub,tone:'teal'},
-      {label:'Contingency · 5% of direct cost',value:built.contingency,tone:'gold'},{label:'Overhead and profit · 12% after contingency',value:built.markup,tone:'violet'}];
-    function show(index){
-      const included=parts.slice(0,index+1);
-      el.querySelectorAll('.assembly-figure i').forEach((layer,i)=>layer.classList.toggle('visible',i<=index));
-      buttons.forEach((b,i)=>{b.setAttribute('aria-pressed',String(i===index));b.classList.toggle('included',i<=index);});
-      el.querySelector('.builder-output').innerHTML=waterfall(included)+metrics([['Cumulative cost',usd(included.reduce((s,p)=>s+p.value,0),2)]]);
-    }
-    buttons.forEach((b,i)=>b.onclick=()=>show(i));show(3);
-  });
   root.querySelectorAll('[data-matrix]').forEach(el=>{
     const p=el.querySelector('[name="Probability"]'),i=el.querySelector('[name="Impact"]');
     const cells=[...el.querySelectorAll('.risk-grid button')];
@@ -347,4 +327,6 @@ export function mountInstruments(root) {
     }
     buttons.forEach((b,i)=>b.onclick=()=>show(i));show(1);
   });
+  const builder=root.querySelector('[data-builder]');
+  return builder?mountCostBuilder(builder):null;
 }

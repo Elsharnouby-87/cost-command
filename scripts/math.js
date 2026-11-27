@@ -31,6 +31,8 @@ export function budget(base, contingency, rate) {
 export const caseBudget = budget(1000000,sum(risks.map(([, ,p,impact])=>emv(p,impact))),.08);
 export const caseGap = scenarios.at(-1).value - caseBudget.authorized;
 
+export const excavationExample={qty:3000,production:60,shift:8,rental:400,fuel:25,operator:35,mobilization:600};
+
 export function equipment({qty,production,shift,rental,fuel,operator,mobilization}) {
   if (!(qty > 0 && production > 0 && shift > 0)) return null;
   const hours=qty/production;

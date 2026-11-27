@@ -137,6 +137,8 @@ function lesson(module,topic) {
 }
 
 let activeView;
+let disposeInstruments;
+moduleNav.innerHTML=modules.map(m=>`<a href="#${m.id}"><span aria-hidden="true" class="nav-dot"></span><strong>Module ${m.number}</strong><span class="nav-title">${esc(m.title)}</span></a>`).join('');
 function route(focus=false) {
   const hash=location.hash.slice(1);
   const key=aliases[hash]||hash;
@@ -146,12 +148,14 @@ function route(focus=false) {
   if (activeView===view) return;
   activeView=view;
   document.body.dataset.module=module.number;
-  moduleNav.innerHTML=modules.map(m=>`<a href="#${m.id}"${module===m?' aria-current="true"':''}><span aria-hidden="true" class="nav-dot"></span><strong>Module ${m.number}</strong><span class="nav-title">${esc(m.title)}</span></a>`).join('');
+  moduleNav.querySelector('[aria-current]')?.removeAttribute('aria-current');
+  moduleNav.querySelector(`[href="#${module.id}"]`).setAttribute('aria-current','true');
+  disposeInstruments?.();
   main.innerHTML=topic?lesson(module,topic):moduleOverview(module);
   document.title=topic?`${topic.title} · COST COMMAND`:`${module.title} · COST COMMAND`;
   const select=document.querySelector('#topic-select');
   if (select) select.onchange=()=>location.hash=select.value;
-  mountInstruments(main);
+  disposeInstruments=mountInstruments(main);
   const scene=main.querySelector('.hero-scene');
   if (scene&&'IntersectionObserver' in window) {
     const observer=new IntersectionObserver(([entry])=>scene.classList.toggle('in-view',entry.isIntersecting));
