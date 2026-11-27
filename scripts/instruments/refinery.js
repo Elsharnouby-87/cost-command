@@ -82,6 +82,7 @@ export function renderRefinery() {
     <div class="visual-controls" role="group" aria-label="Refinery cost items">
       ${assets.map(({ id, name }, index) => `<button type="button" data-asset="${id}" aria-pressed="${index === 0}">${esc(name)}</button>`).join('')}
     </div>
+    <p class="course-note">Select a highlighted asset in the 3D scene or use the buttons below the model. Each lens describes a different way of classifying the same cost item.</p>
     <div class="lens-row"><label>Classification lens <select></select></label></div>
     <div class="classification-result visual-readout" aria-live="polite"></div>
   </div>`,
@@ -110,13 +111,15 @@ export function mountRefinery(element) {
   }
 
   function chooseAsset(id, animate = true) {
-    current = assets.find((asset) => asset.id === id);
+    const selected = assets.find((asset) => asset.id === id);
+    if (!selected) return;
+    current = selected;
     const previousLens = select.value;
     const keys = ['all', ...Object.keys(current.lenses)];
     select.innerHTML = keys.map((key) => `<option value="${key}">${esc(lenses[key])}</option>`).join('');
     if (keys.includes(previousLens)) select.value = previousLens;
     buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.asset === id)));
-    stageLabel.textContent = current.name;
+    stageLabel.textContent = `${current.name} · ${Object.keys(current.lenses).length} classification lenses`;
     scene.show({ asset: id }, animate);
     showLens();
   }
