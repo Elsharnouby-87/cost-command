@@ -197,9 +197,15 @@ function refinery() {
     camera: [12, 15, 22],
     target: [0, 2.25, 0],
     frame: [10.6, 6.85],
+    focusPoint(state) { const a=assets.find(item=>item.userData.asset===state?.asset); return state?.focused && a ? [a.position.x, 0.85, a.position.z] : null; },
     update(state, progress) {
       rings.forEach((ring, index) => {
-        ring.visible = assets[index].userData.asset === (state?.asset ?? 'compressor');
+        const asset = assets[index];
+        const selected = asset.userData.asset === (state?.asset ?? 'compressor');
+        const matching = !state?.matches || state.matches.includes(asset.userData.asset);
+        asset.visible = matching;
+        ring.visible = selected;
+        ring.material.color.setHex(0x9dfee3);
         ring.scale.setScalar(1 + 0.13 * Math.sin(Math.PI * progress));
         ring.material.emissiveIntensity = 0.8 + 1.2 * Math.sin(Math.PI * progress);
         assets[index].userData.marker.visible = ring.visible;
