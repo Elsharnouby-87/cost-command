@@ -131,6 +131,9 @@ function refinery() {
       }
     }
   }
+  // Illustrative utility route tracer, not a process-flow or rate calculation.
+  const tracerMaterial = new MeshStandardMaterial({color:0x9dfee3,emissive:0x36ffd3,emissiveIntensity:1.3});
+  const tracers = Array.from({length:12},()=>cylinder(root,tracerMaterial,0,2.31,-0.38,0.12,0.12,12));
   const assets = [];
   const rings = [];
   const ringGeometry = new TorusGeometry(1.24, 0.034, 7, 38);
@@ -199,6 +202,10 @@ function refinery() {
     frame: [10.6, 6.85],
     focusPoint(state) { const a=assets.find(item=>item.userData.asset===state?.asset); return state?.focused && a ? [a.position.x, 0.85, a.position.z] : null; },
     update(state, progress) {
+      tracers.forEach((tracer,i)=>{
+        tracer.visible=Boolean(state?.traceFlow) && !state?.focused;
+        tracer.position.x=-7.35+14.7*((i/12+progress*0.35)%1);
+      });
       rings.forEach((ring, index) => {
         const asset = assets[index];
         const selected = asset.userData.asset === (state?.asset ?? 'compressor');
