@@ -8,9 +8,16 @@ export function budget(base, contingency, rate) {
 export function equipment({ qty, production, shift, rental, fuel, operator, mobilization }) {
   if (!(qty > 0 && production > 0 && shift > 0)) return null;
   const hours = qty / production;
-  const days = Math.ceil(hours / shift);
+  const shifts = hours / shift;
+  if (!(shifts > 0 && Number.isFinite(shifts))) return null;
+  const whole = Math.round(shifts);
+  // A decimal quotient can land one floating-point step above a whole shift.
+  const days = whole > 0 && Math.abs(shifts - whole) <= Number.EPSILON * shifts ? whole : Math.ceil(shifts);
   const cost = days * rental + hours * (fuel + operator) + mobilization;
-  return { hours, days, cost, unit: cost / qty };
+  const unit = cost / qty;
+  return Number.isSafeInteger(days) && Number.isFinite(cost) && Number.isFinite(unit)
+    ? { hours, days, cost, unit }
+    : null;
 }
 
 export const leveled = ({ quote, cleanup, lift }) => quote + cleanup + lift;
@@ -43,7 +50,9 @@ export function overhead({ pool, annualDirect, annualField, direct, field }) {
   if (annualBase <= 0) return null;
   const rate = pool / annualBase;
   const projectBase = direct + field;
-  return { rate, projectBase, allocation: projectBase * rate, total: projectBase * (1 + rate) };
+  const allocation = projectBase * rate;
+  const total = projectBase + allocation;
+  return [rate, allocation, total].every(Number.isFinite) ? { rate, projectBase, allocation, total } : null;
 }
 export const priorities = [
   {
@@ -85,6 +94,7 @@ export function fit(rows) {
   const my = mean(ys);
   const xx = sum(xs.map((x) => (x - mx) ** 2));
   const yy = sum(ys.map((y) => (y - my) ** 2));
+  if (!(xx > 0 && Number.isFinite(xx) && Number.isFinite(yy))) return null;
   const xy = sum(rows.map(([x, y]) => (x - mx) * (y - my)));
   const slope = xy / xx;
   const intercept = my - slope * mx;
@@ -100,7 +110,7 @@ export function fit(rows) {
     slope,
     intercept,
     r2: yy ? Math.max(0, 1 - sse / yy) : NaN,
-    t: stdError > 1e-12 ? slope / stdError : NaN,
+    t: stdError > 0 ? slope / stdError : NaN,
     min,
     max,
     highLowSlope,

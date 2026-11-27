@@ -44,7 +44,6 @@ export function mountScene(host, onPick) {
           if (disposed) return;
           scene = mountScene3D(host, context, host.dataset.scene, fallback, onPick);
           context = undefined;
-          host.dataset.sceneStatus = 'live';
           scene.show(state, false);
         } catch {
           if (!disposed) fallback();

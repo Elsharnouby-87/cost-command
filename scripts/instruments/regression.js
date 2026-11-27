@@ -16,7 +16,7 @@ export function renderRegression() {
     <div class="regression-plot"></div>
     <div class="reg-tools">
       <label><input type="checkbox" name="residuals" checked> Show gaps (residuals)</label>
-      <label>Activity to estimate <input type="number" name="forecast" value="${DEFAULT_FORECAST}" min="0" max="1000000000000" step="any"></label>
+      <label>Activity to estimate <input type="number" name="forecast" value="${DEFAULT_FORECAST}" min="0" step="any"></label>
     </div>
     <p class="reg-forecast" aria-live="polite"></p>
     <div class="reg-metrics" aria-live="polite"></div>
@@ -61,7 +61,8 @@ export function mountRegression(element) {
     });
     const model = fit(rows);
     if (!model) {
-      plotBox.textContent = 'Enter at least two complete observations with distinct activity values.';
+      plotBox.textContent =
+        'Enter at least two complete observations with distinct activity values in a range that can be calculated.';
       forecastText.textContent = '';
       results.innerHTML = '';
       fitResults.innerHTML = '';
@@ -69,6 +70,8 @@ export function mountRegression(element) {
       return;
     }
     const { min, max, predict, slope, intercept, r2, t, highLowSlope, highLowIntercept } = model;
+    forecast.min = min;
+    forecast.max = max;
     const highLow = (x) => highLowIntercept + highLowSlope * x;
     const bounds = rows.map(([, y]) => y).concat([predict(min), predict(max), highLow(min), highLow(max)]);
     const ymin = Math.min(...bounds),

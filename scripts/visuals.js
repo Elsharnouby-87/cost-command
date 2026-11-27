@@ -28,18 +28,28 @@ export const usd = (value, d = 0) =>
         maximumFractionDigits: d,
       })
     : 'Unavailable';
-export const percent = (value) => `${num(value * 100)}%`;
+export const percent = (value) => {
+  const scaled = value * 100;
+  return Number.isFinite(scaled) ? `${num(scaled)}%` : 'Unavailable';
+};
 const metric = (label, value) =>
   `<div class="metric"><span>${esc(label)}</span><strong>${esc(value)}</strong></div>`;
 export const metrics = (cells) =>
   `<div class="metrics">${cells.map(([label, value]) => metric(label, value)).join('')}</div>`;
 export const legend = (entries) =>
   `<div class="legend">${entries.map(([tone, label]) => `<span><i class="${tone}"></i>${esc(label)}</span>`).join('')}</div>`;
-export const tables = (headers, rows, marked = []) =>
-  `<div class="table-wrap" tabindex="0" role="region" aria-label="Data table"><table><thead><tr>${headers.map((h) => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((row, index) => `<tr${marked.includes(index) ? ' class="marked"' : ''}>${row.map((v, i) => (i === 0 ? `<th scope="row" data-label="${esc(headers[i])}">${esc(v)}</th>` : `<td data-label="${esc(headers[i])}">${esc(v)}</td>`)).join('')}</tr>`).join('')}</tbody></table></div>`;
+export const tables = (headers, rows, marked = [], name = headers.join(', ')) =>
+  `<div class="table-wrap" tabindex="0" role="region" aria-label="${esc(name)}"><table><thead><tr>${headers.map((h) => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((row, index) => `<tr${marked.includes(index) ? ' class="marked"' : ''}>${row.map((v, i) => (i === 0 ? `<th scope="row" data-label="${esc(headers[i])}">${esc(v)}</th>` : `<td data-label="${esc(headers[i])}">${esc(v)}</td>`)).join('')}</tr>`).join('')}</tbody></table></div>`;
 
-const tickMoney = (amount) =>
-  amount === 0 ? '$0' : Math.abs(amount) >= 1000 ? `$${num(amount / 1000, 1)}k` : usd(amount);
+const abbreviated = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 });
+function tickNumber(value, compactAt = 10000) {
+  const magnitude = Math.abs(value);
+  if (magnitude >= 1e15 || (magnitude > 0 && magnitude < 0.01)) {
+    return value.toExponential(1).replace('e+', 'e');
+  }
+  return magnitude >= compactAt ? abbreviated.format(value) : num(value);
+}
+const tickMoney = (amount) => `${amount < 0 ? '−' : ''}$${tickNumber(Math.abs(amount), 1000)}`;
 function renderPlot(
   compact,
   {
@@ -55,12 +65,12 @@ function renderPlot(
     points = [],
     residuals = [],
     highlight,
-    xformat = (x) => num(x, 1),
+    xformat = tickNumber,
     yformat = tickMoney,
   },
 ) {
-  const left = compact ? 58 : 72,
-    right = compact ? 313 : 625,
+  const left = compact ? 68 : 80,
+    right = compact ? 302 : 622,
     top = 38,
     bottom = compact ? 212 : 291;
   const width = compact ? 330 : 658,
@@ -78,7 +88,7 @@ function renderPlot(
   const xgrid = (compact ? [0, 0.5, 1] : ticks)
     .map((t) => {
       const x = xmin + (xmax - xmin) * t;
-      return `<path class="grid-line" d="M${X(x)} ${top}V${bottom}"/><text x="${X(x)}" y="${bottom + 19}" text-anchor="middle">${esc(xformat(x))}</text>`;
+      return `<path class="grid-line" d="M${X(x)} ${top}V${bottom}"/><text class="x-axis-tick" x="${X(x)}" y="${bottom + 19}" text-anchor="middle">${esc(xformat(x))}</text>`;
     })
     .join('');
   const traces = lines

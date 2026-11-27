@@ -114,6 +114,30 @@ test('excavation costs, rental ceiling and invalid production', () => {
   };
   assert.deepEqual(equipment(inputs), { hours: 50, days: 7, cost: 6400, unit: 6400 / 3000 });
   assert.equal(equipment({ ...inputs, production: 0 }), null);
+  assert.equal(equipment({ ...inputs, production: 1e-310 }), null);
+});
+test('fractional equipment rates bill whole shifts without a floating-point overcharge', () => {
+  const inputs = {
+    qty: 700,
+    production: 2.8,
+    shift: 2.5,
+    rental: 400,
+    fuel: 25,
+    operator: 35,
+    mobilization: 600,
+  };
+  const result = equipment(inputs);
+  close(result.hours, 250);
+  assert.equal(result.days, 100);
+  close(result.cost, 55600);
+  assert.equal(equipment({ ...inputs, qty: 700.001 }).days, 101);
+  assert.equal(equipment({ ...inputs, qty: 0.01 }).days, 1);
+});
+test('regression slope significance is stable across activity units', () => {
+  const original = fit(observations.map(([, x, y]) => [x, y]));
+  const rescaled = fit(observations.map(([, x, y]) => [x * 1e16, y]));
+  close(rescaled.t, original.t);
+  close(rescaled.predict(3000 * 1e16), original.predict(3000));
 });
 test('leveled bids and markup order', () => {
   assert.deepEqual(bidRows.map(leveled), [46300, 46300, 45800]);
@@ -153,6 +177,7 @@ test('forecast corporate pool and Project Alpha allocation', () => {
     total: 1125000,
   });
   assert.equal(overhead({ ...inputs, annualDirect: 0, annualField: 0 }), null);
+  assert.equal(overhead({ ...inputs, annualDirect: 1e-310, annualField: 0 }), null);
 });
 test('all twenty-five reachable source matrix cells', () => {
   const expected = [

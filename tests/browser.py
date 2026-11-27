@@ -70,6 +70,17 @@ def verify_layout(page, route, width):
           const ticks=[...plot.querySelectorAll('.y-axis-tick')];
           return !label || !ticks.length || ticks.some(tick=>tick.getBoundingClientRect().top<=label.bottom);
         })
+        .map(plot=>plot.getAttribute('aria-label')),
+      plotsWithClippedNumbers: [...document.querySelectorAll('.plot')]
+        .filter(plot=>plot.getBoundingClientRect().width)
+        .filter(plot=>{
+          const frame=plot.getBoundingClientRect();
+          return [...plot.querySelectorAll('.x-axis-tick, .y-axis-tick')].some(tick=>{
+            if (!tick.textContent.trim()) return false;
+            const label=tick.getBoundingClientRect();
+            return label.left<frame.left-1 || label.right>frame.right+1;
+          });
+        })
         .map(plot=>plot.getAttribute('aria-label'))
     })""")
     assert abs(checks['document']-checks['viewport'])<=1, (route,width,checks)
@@ -79,6 +90,7 @@ def verify_layout(page, route, width):
     assert not checks['outside'], (route,width,checks['outside'])
     assert not checks['equations'], (route,width,checks['equations'])
     assert not checks['plotLabelCollisions'], (route,width,checks['plotLabelCollisions'])
+    assert not checks['plotsWithClippedNumbers'], (route,width,checks['plotsWithClippedNumbers'])
 
 
 def exercise_ui(page,url):
@@ -111,6 +123,7 @@ def exercise_ui(page,url):
     page.locator('#search-field').fill('weighted effort')
     expect(page.locator('#search-results a').filter(has_text='PERT weighted effort')).to_be_visible()
     assert page.locator('#search-results math').count()>=1
+    expect(page.locator('#search-results .equation').first).to_have_attribute('tabindex','0')
     page.keyboard.press('Escape')
     expect(page.get_by_role('button',name='Formulas')).to_be_focused()
 
@@ -152,6 +165,19 @@ def exercise_ui(page,url):
     page.get_by_role('button',name='Remove observation 4').click()
     page.locator('[data-reg="reset"]').click()
     assert page.locator('.editable-wrap tbody tr').count()==10
+    page.locator('[name="csv"]').set_input_files({
+        'name':'large.csv','mimeType':'text/csv',
+        'buffer':b'activity,cost\n1000000000000,1000000000\n2000000000000,2500000000\n3000000000000,4000000000',
+    })
+    page.get_by_text('3 observations imported.').wait_for()
+    forecast=page.locator('[name="forecast"]')
+    expect(forecast).to_have_attribute('max','3000000000000')
+    forecast.fill('2000000000000')
+    expect(page.locator('.reg-forecast')).to_contain_text('$2,500,000,000.00')
+    page.set_viewport_size({'width':320,'height':844})
+    verify_layout(page,'regression',320)
+    page.set_viewport_size({'width':1440,'height':1000})
+    page.locator('[data-reg="reset"]').click()
     # An import that finishes after reset must not replace the restored data.
     page.evaluate("""() => {
       const csvText = File.prototype.text;
@@ -194,6 +220,9 @@ def exercise_ui(page,url):
     assert 'Check the input' in page.locator('.calc-status').inner_text()
     page.locator('[name="production"]').fill('60')
     assert '$6,400.00' in page.locator('.calc-output').inner_text()
+    for field,value in [('qty','700'),('production','2.8'),('shift','2.5')]:
+        page.locator(f'[name="{field}"]').fill(value)
+    expect(page.locator('.calc-output')).to_contain_text('$55,600.00')
     open_route(page,url,'bid-leveling')
     expect(page.locator('.bid-readout')).to_contain_text('$42,000')
     page.get_by_role('button',name='Level the bids').click()

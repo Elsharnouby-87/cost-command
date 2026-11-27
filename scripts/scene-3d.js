@@ -44,8 +44,14 @@ export function mountScene3D(host, context, kind, onFallback, onPick) {
   function render(now) {
     frame = 0;
     const progress = reducedMotion.matches || !started ? 1 : Math.min((now - started) / 950, 1);
-    model.update(state, progress);
-    renderer.render(stage, camera);
+    try {
+      model.update(state, progress);
+      renderer.render(stage, camera);
+    } catch {
+      onFallback();
+      return;
+    }
+    if (host.dataset.sceneStatus === 'preview') host.dataset.sceneStatus = 'live';
     if (progress < 1) requestFrame();
   }
 

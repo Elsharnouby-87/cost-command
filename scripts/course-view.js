@@ -33,7 +33,7 @@ function renderBlock(block) {
         `<div class="concepts">${block.entries.map(([title, text]) => `<div><h3>${esc(title)}</h3><p>${esc(text)}</p></div>`).join('')}</div>`,
       );
     case 'table':
-      return section(block.title, tables(block.headers, block.rows));
+      return section(block.title, tables(block.headers, block.rows, [], block.title));
     case 'worked':
       return section(
         block.title,
@@ -51,7 +51,7 @@ function renderBlock(block) {
         'formula-block',
       );
     case 'note':
-      return `<aside class="course-note">${esc(block.text)}</aside>`;
+      return `<p class="course-note">${esc(block.text)}</p>`;
     case 'instrument':
       return renderInstrument(block.id);
     default:
@@ -80,7 +80,7 @@ function sidebar(module, active) {
         `${title ? `<p class="sidebar-group">${esc(title)}</p>` : ''}${topics.map(link).join('')}`,
     )
     .join('');
-  return `<aside class="topic-sidebar"><nav aria-label="Module ${module.number} topics"><p>Module ${module.number} topics</p>${link({ id: module.id, title: 'Overview' })}${groups}</nav></aside>`;
+  return `<div class="topic-sidebar"><nav aria-label="Module ${module.number} topics"><p>Module ${module.number} topics</p>${link({ id: module.id, title: 'Overview' })}${groups}</nav></div>`;
 }
 
 function overviewTopics(module) {
@@ -118,11 +118,11 @@ export function moduleOverview(module) {
       <section class="module-map"><p class="section-label">${book} MODULE OVERVIEW</p><h2>Explore the module</h2><p class="module-summary">${esc(module.summary)}</p>
         ${overviewTopics(module)}
       </section>
-      <aside class="feature">
+      <section class="feature">
         <div class="feature-icon" aria-hidden="true">${chartIcon}</div>
         <div><p class="section-label">FEATURED VISUALIZATION</p><h2>${esc(module.featureTitle)}</h2><p>${esc(module.featureText)}</p></div>
         <a href="#${module.feature}">${esc(module.featureLabel)} ${arrow}</a>
-      </aside>
+      </section>
     </div>
   </div>`;
 }
@@ -136,7 +136,7 @@ export function lesson(module, topic) {
       <article class="lesson" data-topic="${topic.id}">
         <header class="lesson-title"><p class="section-label">MODULE 0${module.number} / ${esc(module.title)}</p><h1>${esc(topic.title)}</h1><p>${esc(topic.intro)}</p></header>
         ${topic.blocks.map(renderBlock).join('')}
-        <aside class="takeaway"><h2>Remember</h2><p>${esc(topic.takeaway)}</p></aside>
+        <section class="takeaway"><h2>Remember</h2><p>${esc(topic.takeaway)}</p></section>
         <nav aria-label="Previous and next topics" class="pagination">
           <a href="#${previous}"><small>Previous</small><strong>${esc(routeTitle(previous))}</strong></a>
           ${next ? `<a href="#${next}"><small>Next</small><strong>${esc(routeTitle(next))}</strong></a>` : ''}

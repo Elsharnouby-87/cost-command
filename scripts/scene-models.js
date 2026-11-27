@@ -9,38 +9,45 @@ import {
 } from './vendor/three.module.min.js';
 
 const vertical = new Vector3(0, 1, 0);
-const unitBox = new BoxGeometry(1, 1, 1);
 function material(color, metalness = 0.35, roughness = 0.48) {
   return new MeshStandardMaterial({ color, metalness, roughness });
 }
 
-function box(group, surface, x, y, z, w, h, d) {
-  // A scene owns its geometries, so it can release its WebGL resources independently.
-  const mesh = new Mesh(unitBox.clone(), surface);
-  mesh.position.set(x, y, z);
-  mesh.scale.set(w, h, d);
-  group.add(mesh);
-  return mesh;
+function createPrimitives() {
+  const unitBox = new BoxGeometry(1, 1, 1);
+  const cylinders = new Map();
+
+  function box(group, surface, x, y, z, w, h, d) {
+    const mesh = new Mesh(unitBox, surface);
+    mesh.position.set(x, y, z);
+    mesh.scale.set(w, h, d);
+    group.add(mesh);
+    return mesh;
+  }
+
+  function cylinder(group, surface, x, y, z, radius, height, sides = 24) {
+    if (!cylinders.has(sides)) cylinders.set(sides, new CylinderGeometry(1, 1, 1, sides));
+    const mesh = new Mesh(cylinders.get(sides), surface);
+    mesh.position.set(x, y, z);
+    mesh.scale.set(radius, height, radius);
+    group.add(mesh);
+    return mesh;
+  }
+
+  function pipe(group, surface, a, b, radius = 0.08) {
+    const start = new Vector3(...a);
+    const end = new Vector3(...b);
+    const delta = end.clone().sub(start);
+    const center = start.lerp(end, 0.5);
+    const mesh = cylinder(group, surface, center.x, center.y, center.z, radius, delta.length(), 12);
+    mesh.quaternion.setFromUnitVectors(vertical, delta.normalize());
+    return mesh;
+  }
+
+  return { box, cylinder, pipe };
 }
 
-function cylinder(group, surface, x, y, z, radius, height, sides = 24) {
-  const mesh = new Mesh(new CylinderGeometry(radius, radius, height, sides), surface);
-  mesh.position.set(x, y, z);
-  group.add(mesh);
-  return mesh;
-}
-
-function pipe(group, surface, a, b, radius = 0.08) {
-  const start = new Vector3(...a);
-  const end = new Vector3(...b);
-  const delta = end.clone().sub(start);
-  const center = start.lerp(end, 0.5);
-  const mesh = cylinder(group, surface, center.x, center.y, center.z, radius, delta.length(), 12);
-  mesh.quaternion.setFromUnitVectors(vertical, delta.normalize());
-  return mesh;
-}
-
-function platform(root, width, depth, topColor = 0x263744) {
+function platform(root, box, width, depth, topColor = 0x263744) {
   const steel = material(0x16222e);
   const rim = material(0x486274);
   box(root, steel, 0, -0.42, 0, width + 0.28, 0.59, depth + 0.28);
@@ -50,6 +57,7 @@ function platform(root, width, depth, topColor = 0x263744) {
 
 function refinery() {
   const root = new Group();
+  const { box, cylinder, pipe } = createPrimitives();
   const steel = material(0x8aa7b4, 0.65);
   const pale = material(0xbbccd0, 0.5);
   const blue = material(0x2f6781);
@@ -57,7 +65,7 @@ function refinery() {
   const gold = material(0xd99d54);
   const dark = material(0x293945);
   const glass = material(0x3f8295, 0.52, 0.2);
-  platform(root, 15.8, 9.8);
+  platform(root, box, 15.8, 9.8);
 
   for (const x of [-6, -3, 0, 3, 6]) {
     box(root, steel, x, 1.1, -1, 0.13, 2.2, 0.13);
@@ -103,6 +111,7 @@ function refinery() {
 
   const assets = [];
   const rings = [];
+  const ringGeometry = new TorusGeometry(1.24, 0.034, 7, 38);
   function asset(id, x, z) {
     const group = new Group();
     group.position.set(x, 0.08, z);
@@ -111,7 +120,7 @@ function refinery() {
     assets.push(group);
     box(group, dark, 0, 0.05, 0, 2.2, 0.15, 2.03);
     const glow = new MeshStandardMaterial({ color: 0x9dfee3, emissive: 0x36ffd3, emissiveIntensity: 0.83 });
-    const ring = new Mesh(new TorusGeometry(1.24, 0.034, 7, 38), glow);
+    const ring = new Mesh(ringGeometry, glow);
     ring.rotation.x = -Math.PI / 2;
     ring.position.y = 0.17;
     group.add(ring);
@@ -173,12 +182,13 @@ function refinery() {
 
 function excavation() {
   const root = new Group();
+  const { box, cylinder, pipe } = createPrimitives();
   const dark = material(0x243443);
   const steel = material(0x74838b, 0.65);
   const amber = material(0xf4b540, 0.34);
   const trim = material(0xffd475);
   const soil = material(0x9b5f3f, 0.05, 0.96);
-  platform(root, 13.2, 8.3, 0x51463f);
+  platform(root, box, 13.2, 8.3, 0x51463f);
   box(root, soil, 3.37, 0.075, 0.16, 4.66, 0.26, 4.82);
   for (const x of [1.5, 2.23, 2.96, 3.69, 4.42, 5.15]) {
     box(root, material(0x664435), x, 0.213, 0.11, 0.08, 0.034, 4.5);
@@ -235,10 +245,11 @@ function excavation() {
 
 function risk() {
   const root = new Group();
+  const { box, pipe } = createPrimitives();
   const navy = material(0x142436);
   const frames = material(0x435d75, 0.62);
   const rails = material(0x7890b6, 0.52);
-  platform(root, 14, 8.7, 0x162635);
+  platform(root, box, 14, 8.7, 0x162635);
   for (let x = -6; x <= 6; x++) box(root, frames, x, 0.018, 0, 0.025, 0.015, 8.2);
   for (let z = -4; z <= 4; z++) box(root, frames, 0, 0.019, z, 13.3, 0.015, 0.026);
 

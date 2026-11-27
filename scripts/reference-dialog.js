@@ -55,7 +55,9 @@ const tools = {
 };
 
 function renderEntry({ id, title, description, formula }) {
-  const equation = formula ? `<div class="equation">${equationMarkup(formula)}</div>` : '';
+  const equation = formula
+    ? `<div class="equation" tabindex="0" role="region" aria-label="${esc(title)} equation">${equationMarkup(formula)}</div>`
+    : '';
   return `<li><a href="#${id}">${esc(title)}</a>${equation}<p>${esc(description)}</p></li>`;
 }
 

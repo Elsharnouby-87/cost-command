@@ -57,7 +57,7 @@ const calculatorSpecs = {
       return result
         ? metrics([
             ['Worked hours', num(result.worked) + ' h'],
-            ['Adjusted gross pay', usd(result.gross)],
+            ['Adjusted gross pay', usd(result.gross, 2)],
             ['Annual hourly-worker cost', usd(result.annual, 2)],
             ['Loaded worked-hour cost', usd(result.loaded, 2) + '/h'],
             ['Annual salaried-worker cost', usd(result.salaried, 2)],
@@ -134,7 +134,7 @@ const calculatorSpecs = {
     ],
     renderResult: (x) =>
       metrics([
-        ['If the risk occurs', usd(x.impact)],
+        ['If the risk occurs', usd(x.impact, 2)],
         ['Expected monetary value', usd(emv(x.probability / 100, x.impact), 2)],
       ]),
   },

@@ -19,7 +19,6 @@ const assets = [
     id: 'compressor',
     name: 'Compressor package',
     lenses: {
-      nature: ['Equipment expense', 'The package is a physical equipment item.'],
       trace: ['Direct', 'The dedicated package can be traced to its work package.'],
       accounting: [
         'Capital for the owner',
@@ -41,6 +40,10 @@ const assets = [
     id: 'generator',
     name: 'Generator and fuel',
     lenses: {
+      nature: [
+        'Materials and expenses',
+        'Fuel is a consumable material. The generator rental is an equipment expense.',
+      ],
       behavior: ['Semi-variable', 'Rental is a fixed charge. Fuel changes with hours of operation.'],
       trace: [
         'Direct if dedicated',
