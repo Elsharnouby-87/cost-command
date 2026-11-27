@@ -109,6 +109,28 @@ function refinery() {
     pipe(root, gold, [x, 0.45, -0.77], [x, 2.31, -0.77]);
   }
 
+  // V5 CP02: conceptual refinery infrastructure, not a process design.
+  const concrete = material(0x687780, 0.08, 0.85);
+  const marking = material(0xe5c67e, 0.05, 0.8);
+  box(root, concrete, 0, 0.015, 4.35, 15.2, 0.035, 0.65);
+  for (let x = -7; x <= 7; x += 1.1) {
+    box(root, marking, x, 0.04, 4.35, 0.55, 0.012, 0.045);
+  }
+  for (const x of [-6, -3, 0, 3, 6]) {
+    pipe(root, steel, [x, 0.15, -1], [x, 2.1, 0.6], 0.035);
+    pipe(root, steel, [x, 0.15, 0.6], [x, 2.1, -1], 0.035);
+  }
+  for (const [x,z,h] of [[-5.7,-2.9,4.8],[-4,-3.7,5.9],[-2.1,-2.75,3.75],[0.1,-3.75,4.6]]) {
+    for (let y=1.1;y<h;y+=1.35) {
+      const rail = new Mesh(new TorusGeometry(0.55,0.018,6,32),gold);
+      rail.rotation.x=-Math.PI/2;
+      rail.position.set(x,y+0.28,z);
+      root.add(rail);
+      for (let a=0;a<Math.PI*2;a+=Math.PI/2) {
+        pipe(root, gold,[x+0.55*Math.cos(a),y+0.05,z+0.55*Math.sin(a)],[x+0.55*Math.cos(a),y+0.28,z+0.55*Math.sin(a)],0.018);
+      }
+    }
+  }
   const assets = [];
   const rings = [];
   const ringGeometry = new TorusGeometry(1.24, 0.034, 7, 38);
@@ -125,6 +147,10 @@ function refinery() {
     ring.position.y = 0.17;
     group.add(ring);
     rings.push(ring);
+    const beacon = new MeshStandardMaterial({color:0x9dfee3,emissive:0x36ffd3,emissiveIntensity:0.8});
+    const marker = cylinder(group,beacon,0,0.23,0,0.075,0.08);
+    marker.visible=false;
+    group.userData.marker=marker;
     return group;
   }
   const compressor = asset('compressor', -6, 2.45);
@@ -175,6 +201,9 @@ function refinery() {
       rings.forEach((ring, index) => {
         ring.visible = assets[index].userData.asset === (state?.asset ?? 'compressor');
         ring.scale.setScalar(1 + 0.13 * Math.sin(Math.PI * progress));
+        ring.material.emissiveIntensity = 0.8 + 1.2 * Math.sin(Math.PI * progress);
+        assets[index].userData.marker.visible = ring.visible;
+        assets[index].userData.marker.position.y = 0.25 + 0.1 * Math.sin(Math.PI * progress);
       });
     },
   };
