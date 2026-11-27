@@ -27,28 +27,48 @@ export default {
         'Diagnose chronic absence, consider remote or hybrid work where applicable, and use workforce analytics to understand output, workloads and scheduling. Accurate cost projections also inform hiring and growth.'),
       formula('Labor share of sales','Share (%)','100 × Labor cost ÷ Sales','Use the same period and currency for numerator and denominator.'),
       formula('Labor share of operating costs','Share (%)','100 × Labor cost ÷ Operating costs','The result measures labor’s share of operating expenditure.')),
-    topic('equipment','Equipment cost estimation','Start with the work quantity and the machine’s achievable production rate. Determine operating hours separately from rental or standby time.',
+    topic('equipment','Equipment cost estimation','Equipment is a direct cost of the job that uses it. Start with the work quantity and the machine’s achievable production rate. Use the resulting duration to price the work at the applicable hourly or daily rate.',
       'Round billed rental shifts up where the course assumes full shifts. Use operating hours for fuel and operator charges.',
       table('Ownership and rental',['Cost','Rental or lease','Owned'],[
         ['Fixed and acquisition','Rental or lease fees, mobilization and demobilization, damage waivers','Depreciation (purchase less salvage), financing interest, taxes and insurance'],
         ['Operating and variable','Fuel, lubricants and routine daily maintenance','Fuel, tires and wear parts, major repairs and shop or storage overhead']]),
       formula('Operating duration','Hours','Work quantity ÷ Production rate','For excavation, divide m³ by m³/h to obtain operating hours.'),
-      prose('Build a realistic rate','Use actual weather, terrain and operator efficiency. The course gives 45–50 productive minutes per hour as a field example. Allow for standby charges and record actual hours against the applicable cost codes.'),
+      formula('Rate-based equipment charge','Charge','Billable duration × Unit rate','Use hours for a rate in dollars per hour, or billable days for a rate in dollars per day. Add any separately priced charges, such as mobilization and demobilization.'),
+      flow('Estimate and track equipment time',[
+        ['Calculate a realistic production rate','Adjust the manufacturer’s maximum output for the weather, terrain and operator efficiency expected on site. The course illustrates 45–50 productive minutes in a clock hour. The excavation example already builds 50 productive minutes into its 60 m³/h rate.'],
+        ['Include idle and standby time','Check for periods when the equipment stays on site between work phases. Output stops during standby, but fixed ownership charges or rental fees can continue. Allow for that time when estimating the equipment charge.'],
+        ['Track actual hours with time cards','Record the equipment’s actual hours against the specific job cost code. This keeps the cost with the work package and gives you actual hours to compare with the estimate.']]),
+      table('Course example · rented hydraulic excavator',['Input','Estimate basis'],[
+        ['Work quantity','3,000 m³ of soil'],['Adjusted production rate','60 m³/h, allowing for a 50-minute productive hour'],
+        ['Rental rate','$400 per eight-hour day, with partial days billed as full days'],
+        ['Fuel and maintenance','$25 per operating hour'],['Operator wage including burden','$35 per operating hour'],
+        ['Mobilization and demobilization','$600 flat charge for delivery and pickup']]),
       flow('Course example · 3,000 m³ excavation',[
         ['Operating hours','3,000 m³ ÷ 60 m³/h = 50 h. The adjusted production rate already reflects a 50-minute productive hour.'],
         ['Rental days','50 h ÷ 8 h/day = 6.25 days, billed as 7 days. 7 × $400 = $2,800.'],
         ['Operating charges','Fuel and maintenance = 50 × $25 = $1,250. Operator = 50 × $35 = $1,750.'],
         ['Complete the cost','Add $600 mobilization and demobilization. Total $6,400, or $2.13/m³.']]),
       instrument('equipment')),
-    topic('bid-leveling','Subcontractor bid leveling','Compare outsourced trade bids on a common scope. Identify exclusions and value the work each contractor leaves for someone else.',
+    topic('bid-leveling','Subcontractor cost estimation','Subcontract packages can account for a large share of construction cost. Define the scope and seek competitive quotes before leveling prices and allowing for subcontract-specific risks.',
       'An inclusive quote can have the highest sticker price and the lowest comparable total.',
-      flow('From work packages to comparable bids',[
-        ['Define work packages','Use a Work Breakdown Structure (WBS) or Bill of Quantities (BOQ) to define outsourced versus self-performed work.'],
-        ['Tender on common inputs','Issue consistent drawings, schedules, specifications and pricing schedules. The course suggests 3–5 qualified bidders per trade.'],
-        ['Level the bids','Add allowances for exclusions such as cleanup, lifting, permits or temporary power.'],
-        ['Check the estimate','Check historical rates or self-perform estimates. Account for exposure such as changes, bonding or default.']]),
+      flow('From scope definition to a checked subcontract estimate',[
+        ['Define work packages','Use a Work Breakdown Structure (WBS) or Bill of Quantities (BOQ) to break down the scope. Identify what your own team will do and what each subcontracted trade must deliver.'],
+        ['Issue a clear tender package','Give bidders the same drawings, specifications, schedule and uniform pricing sheet. The course recommends inviting 3–5 qualified subcontractors per trade to support competitive bidding.'],
+        ['Level the bids','Compare quotes side by side for scope gaps, assumptions and exclusions such as hoisting, cleanup, permits or temporary power. Add an allowance where the quote leaves that item for you to provide. This puts each bid on a common scope.'],
+        ['Check market reasonableness','Before award, compare the leveled quotes with historical unit rates or a quick estimate of what it would cost to perform the work in-house. This checks whether the comparable price is reasonable.'],
+        ['Allow for subcontract risks','Review potential change orders, bonding requirements and subcontractor default. Include a risk allowance where needed. This allowance covers uncertainty. Bid-leveling allowances cover identifiable gaps in the quoted scope.']]),
       instrument('bids'),
       prose('Selection for the course example','A totals $42,000 + $2,500 cleanup + $1,800 lift = $46,300. B totals $44,500 + $1,800 lift = $46,300. C includes both items at $45,800. Its leveled bid is $500 below the other two.')),
+    topic('cost-builder','Final bid & Cost Builder','Bring equipment, the selected subcontract price, direct materials and in-house labor into the bid estimate. The course then applies general conditions, contingency and markup to arrive at the client price.',
+      'Identify which costs belong in each layer and write down the base for every percentage. In the worked example, the overhead-and-profit markup is applied after contingency.',
+      flow('Rolling into the final bid',[
+        ['Assemble direct job costs','Add estimated equipment costs, the selected leveled subcontract cost, and any direct materials and in-house labor required for the scope.'],
+        ['Add indirect costs (general conditions)','Allow for shared site costs such as site supervision, temporary utilities, permits and insurance. Include them where they apply to the bid.'],
+        ['Add contingency','Set aside a buffer for unforeseen site conditions. The course illustrates 5–10% depending on design completeness. The worked example uses 5% of direct costs.'],
+        ['Apply markup (overhead and profit)','Apply the chosen markup consistently to its stated cost base to establish the selling price. In the worked example the base is the direct subtotal plus contingency.']]),
+      note('The worked example includes excavation equipment (including the operator) and the selected electrical subcontract. It gives no separate amounts for materials, other in-house labor or general conditions.'),
+      instrument('builder'),
+      formula('Client bid price in the worked example','Bid','Direct subtotal + Contingency + Markup','Equipment of $6,400 plus subcontract C at $45,800 gives a direct subtotal of $52,200. Apply 5% to that subtotal for $2,610 of contingency. Apply 12% to $54,810 (subtotal plus contingency) for $6,577.20 of overhead and profit. The final client bid is $61,387.20.')),
     topic('resources','Resource-based estimating','Build the estimate from the people, equipment, materials and schedules needed for specific tasks. Convert allocations to hours or quantities and price each at its applicable rate.',
       'Method choice depends on scope maturity, usable historical data and uncertainty.',
       flow('Build a resource estimate',[
@@ -113,11 +133,6 @@ export default {
         ['P70–P80','The course discusses this range for fixed-price bidding, balancing competitiveness and overrun exposure.'],
         ['P90+','The course associates higher confidence targets with unusually high risk or volatile conditions.']]),
       prose('Three indirect cost sensitivities','Schedule duration can extend supervision, rentals, security and utilities. A 10% schedule slip can increase time-related costs. A smaller corporate workload can raise the required G&A rate per project. Unclear site, permit and mobilization requirements can widen the cost range.',
-        'Price permits, bonds and mobilization separately from monthly run-rates. Benchmark against close-out data. The course illustrates a base near P50 and a separately tracked risk buffer to reach P80.')),
-    topic('cost-builder','Cost Builder','Assemble the excavation and electrical subcontract example from its original cost lines. Apply the percentage bases in the order the course uses.',
-      'Always identify the base before applying a rate. In this example, the overhead-and-profit markup includes contingency in its base.',
-      instrument('builder'),
-      formula('Client bid price','Bid','Direct costs + Contingency + Markup','Apply 5% to $52,200 for $2,610 contingency. Apply 12% to $54,810 (direct plus contingency) for $6,577.20. Result: $61,387.20.'),
-      prose('Where other costs would go','The source describes direct materials and in-house labor where applicable, then project indirects such as site supervision, temporary utilities, permits and insurance. It gives 5–10% as an illustrative contingency range depending on design completeness. The worked example prices only the direct equipment and electrical subcontract plus the stated contingency and markup.'))
+        'Price permits, bonds and mobilization separately from monthly run-rates. Benchmark against close-out data. The course illustrates a base near P50 and a separately tracked risk buffer to reach P80.'))
   ]
 };
