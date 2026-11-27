@@ -6,3 +6,4 @@ export const table = (title, headers, rows) => ({ type: 'table', title, headers,
 export const note = (text) => ({ type: 'note', text });
 export const instrument = (id) => ({ type: 'instrument', id });
 export const formula = (title, left, right, detail) => ({ type: 'formula', title, left, right, detail });
+export const worked = (title, ...examples) => ({ type: 'worked', title, examples });

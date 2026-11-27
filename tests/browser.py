@@ -167,6 +167,16 @@ def exercise_ui(page,url):
     page.get_by_role('button',name='Generator and fuel').click()
     assert 'Semi-variable' in page.locator('.classification-result').inner_text()
     page.set_viewport_size({'width':390,'height':844})
+    open_route(page,url,'resources')
+    examples=page.locator('.worked-example')
+    expect(examples).to_have_count(4)
+    bottom_up=examples.first.locator('.calculation-row')
+    expect(bottom_up).to_have_count(5)
+    for index,value in enumerate(('$2,160','$3,200','$650','74 h','$6,010')):
+        expect(bottom_up.nth(index).locator('.calculation-result')).to_contain_text(value)
+    for example,value in [(1,'$5,040'),(2,'$6,720'),(3,'$3,960')]:
+        expect(examples.nth(example).locator('.calculation-total')).to_contain_text(value)
+    assert bottom_up.first.locator('dt').bounding_box()['y'] < bottom_up.first.locator('dd').bounding_box()['y']
     open_route(page,url,'m2')
     groups=page.locator('#topic-select optgroup').evaluate_all("(groups) => groups.map(group => [group.label, group.querySelectorAll('option').length])")
     assert groups==[['Direct cost estimating',6],['Indirect cost estimating',3]],groups

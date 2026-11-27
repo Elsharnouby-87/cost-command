@@ -1,6 +1,6 @@
 import { observations, risks, scenarios, sensitivity, caseBudget, caseGap, emv, budget, equipment, excavationExample,
   bidRows, leveled, labor, pert, overhead, priorities, riskRating, fit, parseCSV } from './math.js';
-import { esc, num, usd, percent, metrics, legend, tables, plot, stacked, waterfall, panel } from './visuals.js';
+import { calculationRows, esc, num, usd, percent, metrics, legend, tables, plot, stacked, waterfall, panel } from './visuals.js';
 import { builderMarkup, mountCostBuilder } from './cost-builder.js';
 
 const field = (id,label,value='',min=0,max=1e12,step='any')=>({id,label,value,min,max,step});
@@ -218,8 +218,12 @@ const views={
     'Select ratings or choose a cell. Probability rises from bottom to top.'),
   decision:()=>panel('Decision tree · contract premium or price spike',`
     <div class="decision-root">Contract choice</div><div class="decision-branches">
-      <div><strong>Fixed-price contract</strong><p>Pay a $40,000 premium up front.</p>${metrics([['Incremental cost','$40,000']])}</div>
-      <div><strong>Variable-price contract</strong><p>30% × $150,000 spike + 70% × $0 incremental cost.</p>${metrics([['Expected incremental cost','$45,000']])}</div>
+      <div><strong>Fixed-price contract</strong>${calculationRows([['Upfront premium','','$40,000',true]])}</div>
+      <div><strong>Variable-price contract</strong>${calculationRows([
+        ['Price spike','30% × $150,000','$45,000'],
+        ['No price spike','70% × $0','$0'],
+        ['Expected incremental cost','$45,000 + $0','$45,000',true]
+      ])}</div>
     </div>`, 'The comparison isolates the extra price exposure and assumes equal underlying contract prices.'),
   confidence:()=>panel('Read a cumulative probability curve',`<div data-confidence>
     <label>Budget confidence <select name="confidence"><option value="50">P50</option><option value="80" selected>P80</option><option value="85">P85</option></select></label>
@@ -234,8 +238,12 @@ const views={
     <div class="scenario-output" aria-live="polite"></div></div>`),
   'case-budget':()=>panel('Step 3 · Fund the exposure',waterfall(budgetParts(caseBudget))
     +metrics([['Approved cost baseline',usd(caseBudget.baseline)],['Authorized budget',usd(caseBudget.authorized)],['Downside funding gap',usd(caseGap)]])
-    +'<p>The project manager controls the $93,000 contingency for R1–R4, equal to 9.3% of base cost. Management sets aside $87,440, or 8% of the approved baseline, for surprises such as supplier bankruptcy or a sudden tax change. Executive change control is required to draw it.</p>'
-    +'<p>The reserve narrows the gap to the $1,230,000 downside. Subtracting the $1,180,440 authorized budget gives a remaining funding gap of $49,560.</p>')
+    +'<p>The project manager controls contingency for R1–R4. Management reserve covers surprises such as supplier bankruptcy or a sudden tax change. Access requires executive change control.</p>'
+    +`<div class="worked-example case-budget-steps">${calculationRows([
+      ['Contingency share of base cost',`${usd(caseBudget.contingency)} ÷ ${usd(caseBudget.base)}`,percent(caseBudget.contingency/caseBudget.base)],
+      ['Management reserve',`${usd(caseBudget.baseline)} × ${percent(caseBudget.management/caseBudget.baseline)}`,usd(caseBudget.management)],
+      ['Downside funding gap',`${usd(scenarios.at(-1).value)} − ${usd(caseBudget.authorized)}`,usd(caseGap),true]
+    ])}</div>`)
 };
 
 export function renderInstrument(id) {

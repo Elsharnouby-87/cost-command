@@ -1,4 +1,4 @@
-import { topic, prose, cards, flow, table, note, formula, instrument } from './blocks.js';
+import { topic, prose, cards, flow, table, note, formula, instrument, worked } from './blocks.js';
 import { priorities } from '../scripts/math.js';
 
 export default {
@@ -45,9 +45,12 @@ export default {
         ['Outputs','Priority ratings and matrix colors','EMV, dollar ranges and P50/P80 budgets'],
         ['Inputs','Team judgment and approximate thresholds','Past costs, vendor quotes and three-point inputs'],
         ['Where useful','Quick reviews or small budgets','Large projects, tight margins or executive decisions']]),
-      formula('Expected monetary value','EMV','p × I','p is the probability as a fraction. I is the dollar impact if the risk occurs. Multiply 0.40 × $50,000 for $20,000.'),
+      formula('Expected monetary value','EMV','p × I','p is the probability as a fraction. I is the dollar impact if the risk occurs.'),
+      worked('EMV for discrete events', {context:'Use EMV for events such as a fine, supplier failure or tariff. The actual cost can be zero or the full impact. Sum active risks’ EMVs to estimate average exposure. Several events occurring together can produce a higher cost.', rows:[
+        ['Supplier price increase','40% × $50,000','$20,000',true],
+        ['Binary loss example','50% × $100,000','$50,000']
+      ]}),
       instrument('emv'),
-      prose('EMV for discrete events','Use EMV for events with a stated probability and impact, such as a fine, supplier failure or tariff. Sum active risks’ EMVs to estimate average exposure. A 50% chance of losing $100,000 has an EMV of $50,000, while the actual loss is either $0 or $100,000. Several events occurring together can produce a much higher cost.'),
       formula('Three-point weighted cost','E','(O + 4M + P) ÷ 6','Use PERT for uncertainty in a line item. O is the optimistic cost, M the most likely cost and P the pessimistic cost. The technique gives the most likely value the highest weight.'),
       formula('Three-point cost spread','σ','(P − O) ÷ 6','The course uses this estimated standard deviation to indicate how much the line-item cost may vary. Its units match the input costs.'),
       prose('Decision Tree for branching choices','Map sequential decisions and follow each possible path through its probabilities and costs. Compare the expected costs when choosing between alternatives, such as the two contracting options below.'),
@@ -71,7 +74,10 @@ export default {
         ['Identify the need','An unforeseen event or a major approved scope change can require funding above the baseline. Leadership sets the reserve because specific unknown events cannot be estimated individually in advance.'],
         ['Submit a formal change request','The project manager presents the change and funding need to the sponsor or steering committee.'],
         ['Transfer after approval','Once approved, move the authorized amount from management reserve into the cost baseline.']]),
-      prose('Course example · hardware tariff','A 40% chance of a $50,000 tariff gives an EMV of $20,000. If it occurs, the project manager can draw against available contingency for the logged risk, without executive approval. Covering the full $50,000 requires sufficient funds in the overall pool. Release unused contingency back to the organization as exposure expires.')),
+      worked('Course example · hardware tariff', {context:'If the tariff occurs, the project manager can draw against available contingency for the logged risk without executive approval. Release unused contingency as exposure expires.', rows:[
+        ['Expected exposure','40% × $50,000','$20,000'],
+        ['Funds needed if the tariff occurs','','$50,000',true]
+      ]})),
     topic('maturity','Contingency & estimate maturity','Combine explicit risk estimates with engineering maturity. Early estimates commonly carry more uncertainty than estimates supported by defined scope and firm quotes.',
       'Keep the base estimate free of hidden buffers, then manage the approved buffer as risks expire.',
       prose('Set contingency for the project','A flat 10% can leave a complex project underfunded and add unnecessary reserve to a simple one. Use quantified risk and estimate maturity. The course cites AACE as an example when discussing estimate classes.'),
@@ -87,8 +93,12 @@ export default {
         ['Model FX and inflation','Estimate currency and local inflation explicitly for imported goods, foreign contractors or multi-year projects. Keep the assumptions visible in the estimate.']])),
     topic('scenario','Sensitivity & scenarios','Sensitivity changes one input while holding the rest constant. Scenario analysis combines several changes into a plausible future and tests its effect on the budget.',
       'Use sensitivity to find where mitigation matters. Use combined scenarios to test how much financial protection is available.',
-      prose('One variable at a time','The source tests a ±15% input swing. A 15% increase in steel price adds $120,000, while the same relative increase in software licensing adds $4,000. Use the largest effects to select the top three to five drivers. In this example, consider fixing the steel price or using a three-point estimate for that cost.',
+      prose('One variable at a time','The source tests a ±15% input swing. Use the largest effects to select the top three to five drivers. In this example, consider fixing the steel price or using a three-point estimate for that cost.',
         'A tornado ranks inputs by the span between their low and high effects. The full two-sided data below comes from the separate ERP case at a ±20% input test.'),
+      worked('Cost increase at +15%', {rows:[
+        ['Steel price','','$120,000'],
+        ['Software licensing','','$4,000']
+      ]}),
       instrument('tornado'),
       prose('Combine linked events','A supply delay can cause overtime, urgent shipping and extra exposure to currency changes at the same time. Use sensitivity first to find the drivers with the biggest effects, then combine related events into plausible scenarios before sizing reserves.'),
       cards('Combine events into scenarios',[
@@ -107,12 +117,22 @@ export default {
     topic('riskcase','Integrated risk case study','The course examines a $1,000,000 enterprise ERP and cloud migration at detailed pre-execution, with some vendor quotes locked. The base covers planned hardware, licenses and internal and external labor.',
       'Compare authorized funding to the downside as well as the expected exposure. In this case, the shortfall against the downside is $49,560.',
       instrument('risk-register'),
-      prose('Step 2 · Stress-test','At a ±20% input swing, consultant rates move total cost by −$35,000 to +$55,000. Imported hardware FX moves it by −$15,000 to +$90,000. Software licensing moves it by ±$5,000. The team prioritizes a fixed-price hardware quote.'),
+      table('Step 2 · Stress-test at a ±20% input swing',['Input','Lower cost impact','Higher cost impact'],[
+        ['Consultant rates','−$35,000','+$55,000'],
+        ['Imported hardware FX','−$15,000','+$90,000'],
+        ['Software licensing','−$5,000','+$5,000']]),
+      note('The team prioritizes a fixed-price hardware quote.'),
       instrument('case-scenarios'),
       instrument('case-budget'),
-      flow('Step 4 · Reserve movement',[
-        ['Month 2 · R1 triggers','The project manager draws $40,000 from contingency for the logged FX risk without executive approval, leaving $53,000.'],
-        ['Month 4 · R2 closes','The migration finishes without rework. Return the $30,000 earmarked for R2 to the company, leaving a calculated contingency balance of $23,000.'],
-        ['Month 5 · Regulatory change','A new data-localization law requires a $65,000 local server. The project manager submits a formal change request to access management reserve. If approved, the calculated management reserve balance is $22,440.']]))
+      worked('Step 4 · Reserve movement',
+        {title:'Month 2 · R1 triggers',context:'The project manager can draw for the logged FX risk without executive approval.',rows:[
+          ['Contingency after the FX draw','$93,000 − $40,000','$53,000']
+        ]},
+        {title:'Month 4 · R2 closes',context:'The migration finishes without rework. The unused allocation for R2 returns to the company.',rows:[
+          ['Contingency after the release','$53,000 − $30,000','$23,000']
+        ]},
+        {title:'Month 5 · Regulatory change',context:'A new data-localization law requires a local server. The project manager submits a formal request for management reserve.',rows:[
+          ['Management reserve after transfer, if approved','$87,440 − $65,000','$22,440']
+        ]}))
   ]
 };

@@ -1,4 +1,4 @@
-import { topic, prose, cards, flow, table, note, formula, instrument } from './blocks.js';
+import { topic, prose, cards, flow, table, note, formula, instrument, worked } from './blocks.js';
 
 export default {
   number: 1, id: 'home', title: 'Cost Management Fundamentals',
@@ -62,7 +62,12 @@ export default {
         ['Variable','Proportional to activity','Constant under the model'],
         ['Mixed / semi-variable','Fixed charge plus an activity component','Fixed portion per unit falls as activity rises']]),
       formula('Linear cost function','Y','a + bX','Y = total cost ($), a = fixed cost ($), b = variable cost rate ($ per activity unit), X = activity. The model assumes one driver explains the cost and a linear relationship holds within the relevant range.'),
-      formula('Course example · cost versus labor hours','Y','500 + 8.33X','Fixed cost is $500 and variable cost is $8.33 per hour. At 60 hours, the model gives $999.80. These are the chart’s starting inputs.'),
+      formula('Course example · cost versus labor hours','Y','500 + 8.33X','The worked example below uses the chart’s starting inputs.'),
+      worked('Estimated cost at 60 hours', {rows:[
+        ['Fixed cost','','$500'],
+        ['Variable cost','60 h × $8.33/h','$499.80'],
+        ['Total cost','$500 + $499.80','$999.80',true]
+      ]}),
       instrument('behavior'),
       prose('Where the model applies','Materials, direct labor and overhead may each respond differently to activity. Check that the line holds in the relevant range. In practice a cost can follow a nonlinear pattern or be affected by several drivers.')),
     topic('high-low','High–low method','Estimate a straight cost line from the two observations at the ends of the activity range. Use the costs recorded at those activity levels.',
@@ -70,9 +75,14 @@ export default {
       formula('Variable cost rate','b','(Yₕ − Yₗ) ÷ (Xₕ − Xₗ)','X denotes labor hours and Y overhead in dollars. The subscripts identify the highest and lowest activity observations.'),
       formula('Fixed overhead','a','Yₗ − bXₗ','Use the unrounded slope for substitution and round the final answer.'),
       instrument('high-low'),
-      prose('Worked calculation','Activity increases from 1,000 to 4,000 hours, a difference of 3,000 hours. Cost for those months increases from $55,000 to $80,000, a difference of $25,000.',
-        'Divide $25,000 by 3,000 hours for $8.33/h. Subtract (25,000 ÷ 3,000) × 1,000 from $55,000 to get $46,666.67. The rounded equation is Y = $46,667 + ($8.33/h) × X.',
-        'Each additional hour adds about $8.33 within the modeled range. A line built from two points gives a simple first look at the relationship.')),
+      worked('Worked calculation', {context:'Use the unrounded variable rate to calculate fixed overhead.', rows:[
+        ['Difference in activity','4,000 h − 1,000 h','3,000 h'],
+        ['Difference in overhead','$80,000 − $55,000','$25,000'],
+        ['Variable cost per hour','$25,000 ÷ 3,000 h','≈ $8.33/h'],
+        ['Fixed overhead','$55,000 − ($25,000 ÷ 3,000 h) × 1,000 h','≈ $46,666.67',true],
+        ['Rounded cost equation','Y = $46,667 + ($8.33/h × X)','',true]
+      ]}),
+      note('The variable rate is the approximate overhead added by each additional labor hour in the modeled range. A line built from two points gives a simple first look at that relationship.')),
     topic('regression','Regression analysis','Least-squares regression fits a cost line using all the observations. Compare its predictions with actual values and with the high–low line.',
       'Economic plausibility, fit and confidence help judge whether the line is useful. Restrict predictions to the observed activity range.',
       instrument('regression'),

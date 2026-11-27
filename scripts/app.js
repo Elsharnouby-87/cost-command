@@ -2,7 +2,7 @@ import module1 from '../content/module-1.js';
 import module2 from '../content/module-2.js';
 import module3 from '../content/module-3.js';
 import { glossary } from '../content/references.js';
-import { esc, tables } from './visuals.js';
+import { calculationRows, esc, tables } from './visuals.js';
 import { renderInstrument, mountInstruments } from './instruments.js';
 
 const modules = [module1,module2,module3];
@@ -46,6 +46,9 @@ function renderBlock(block) {
     case 'flow':return section(block.title,`<ol class="flow">${block.entries.map(([title,text])=>`<li><strong>${esc(title)}</strong><p>${esc(text)}</p></li>`).join('')}</ol>`);
     case 'cards':return section(block.title,`<div class="concepts">${block.entries.map(([title,text])=>`<div><h3>${esc(title)}</h3><p>${esc(text)}</p></div>`).join('')}</div>`);
     case 'table':return section(block.title,tables(block.headers,block.rows));
+    case 'worked':return section(block.title,`<div class="worked-examples">${block.examples.map(({title,context,rows})=>
+      `<div class="worked-example">${title||context?`<header>${title?`<h3>${esc(title)}</h3>`:''}${context?`<p>${esc(context)}</p>`:''}</header>`:''}${calculationRows(rows)}</div>`
+    ).join('')}</div>`);
     case 'formula':return section(block.title,`<div class="equation" tabindex="0" role="region" aria-label="${esc(block.title)} equation">${math(block)}</div><p>${esc(block.detail)}</p>`,'formula-block');
     case 'note':return `<aside class="course-note">${esc(block.text)}</aside>`;
     case 'instrument':return renderInstrument(block.id);

@@ -8,8 +8,8 @@ const bid=buildCost(excavation,subcontract,.05,.12);
 const afterContingency=bid.direct+bid.contingency;
 const stages=[
   {label:'Excavation equipment',short:'Equipment',tone:'blue',value:excavation,total:excavation,
-    basis:'Rental + fuel and maintenance + operator + mobilization',
-    equation:[days*rental,hours*fuel,hours*operator,mobilization].map(value=>usd(value)).join(' + ')},
+    basis:'Charges for self-performed excavation',
+    charges:[['Rental',days*rental],['Fuel and maintenance',hours*fuel],['Operator',hours*operator],['Mobilization',mobilization]]},
   {label:'Electrical subcontract',short:'Subcontract',tone:'teal',value:subcontract,total:bid.direct,
     basis:'Leveled price of bid C, including cleanup and lift',
     equation:usd(subcontract,2)},
@@ -75,7 +75,9 @@ export function mountCostBuilder(element){
       <h3>${esc(current.label)}</h3>
       <strong class="builder-amount">${usd(current.value,2)}</strong>
       <p class="builder-basis">${esc(current.basis)}</p>
-      <p class="builder-equation">${esc(current.equation)}</p>
+      ${current.charges?`<dl class="builder-charges">${current.charges.map(([label,value])=>
+        `<div><dt>${esc(label)}</dt><dd>${usd(value)}</dd></div>`).join('')}</dl>`:
+        `<p class="builder-equation">${esc(current.equation)}</p>`}
       <div class="builder-subtotal"><span>${index===stages.length-1?'Final client bid':'Cumulative cost'}</span><strong>${usd(current.total,2)}</strong></div>`;
     annotation.querySelector('span').textContent=current.short;
     annotation.querySelector('strong').textContent=usd(current.value,2);

@@ -1,4 +1,14 @@
 export const esc = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+export function calculationRows(rows) {
+  return `<dl class="calculation-rows">${rows.map(([label,expression,result,highlight])=>`
+    <div class="calculation-row${highlight?' calculation-total':''}">
+      <dt>${esc(label)}</dt>
+      <dd>${expression?`<span class="calculation-expression">${esc(expression)}</span>`:''}
+        ${result?`<strong class="calculation-result">${expression&&!result.startsWith('≈')?'<span>= </span>':''}${esc(result)}</strong>`:''}
+      </dd>
+    </div>`).join('')}</dl>`;
+}
 export const num = (value,d=2) => Number.isFinite(value)?value.toLocaleString('en-US',{maximumFractionDigits:d}):'Unavailable';
 export const usd = (value,d=0) => Number.isFinite(value)?value.toLocaleString('en-US',{style:'currency',currency:'USD',minimumFractionDigits:d,maximumFractionDigits:d}):'Unavailable';
 export const percent = value => `${num(value*100)}%`;

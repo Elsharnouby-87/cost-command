@@ -1,4 +1,4 @@
-import { topic, prose, cards, flow, table, note, formula, instrument } from './blocks.js';
+import { topic, prose, cards, flow, table, note, formula, instrument, worked } from './blocks.js';
 
 export default {
   number: 2, id: 'm2', title: 'Cost Estimating',
@@ -21,11 +21,20 @@ export default {
         ['Fixed labor','A salary or long-term commitment can stay steady as production changes within the example’s conditions.'],
         ['Variable labor','Hourly or temporary labor moves with hours worked. Overtime and related payroll contributions can rise in peak periods.']]),
       note('Automotive example: the factory pays the same committed salaries at zero or 10,000 units under the example’s conditions. Temporary staffing, hourly work and overtime respond to production demand.'),
-      flow('Course example · hourly and salaried employees',[
-        ['Gross scheduled pay','35 h/week × 52 weeks = 1,820 h/year. At $18/h the scheduled gross pay is $32,760. The exempt salaried employee earns a fixed $85,000 and is outside the example’s overtime calculation.'],
-        ['Adjust for absence','The example subtracts 96 hours (12 days at 8 hours) from 1,820. The 1,724 worked hours cost $31,032 at $18/h. The salary remains $85,000.'],
-        ['Load employment costs','Add $6,000 for taxes, training and paid time off under the source’s assumptions. Result: $37,032 hourly-worker cost and $91,000 salaried-worker cost.'],
-        ['Calculate loaded rate','Divide $37,032 by 1,724 worked hours for $21.48 per worked hour.']]),
+      worked('Course example · hourly and salaried employees',
+        {title:'Hourly employee', rows:[
+          ['Scheduled hours','35 h/week × 52 weeks','1,820 h'],
+          ['Scheduled gross pay','1,820 h × $18/h','$32,760'],
+          ['Absence','12 days × 8 h/day','96 h'],
+          ['Hours worked','1,820 h − 96 h','1,724 h'],
+          ['Pay for hours worked','1,724 h × $18/h','$31,032'],
+          ['Annual labor cost','$31,032 + $6,000','$37,032',true],
+          ['Loaded hourly rate','$37,032 ÷ 1,724 h','$21.48/h',true]
+        ]},
+        {title:'Salaried employee', context:'The example assumes an exempt employee on a fixed annual salary. The add-on in both cases covers taxes, training and paid time off.', rows:[
+          ['Fixed annual salary','','$85,000'],
+          ['Annual labor cost','$85,000 + $6,000','$91,000',true]
+        ]}),
       formula('Loaded labor rate','Rate','Annual labor cost ÷ Annual worked hours','Annual labor cost is in dollars. Worked hours are the denominator, and the rate is in dollars per worked hour.'),
       instrument('labor'),
       cards('What goes into labor cost',[
@@ -54,11 +63,17 @@ export default {
         ['Rental rate','$400 per eight-hour day, with partial days billed as full days'],
         ['Fuel and maintenance','$25 per operating hour'],['Operator wage including burden','$35 per operating hour'],
         ['Mobilization and demobilization','$600 flat charge for delivery and pickup']]),
-      flow('Course example · 3,000 m³ excavation',[
-        ['Operating hours','3,000 m³ ÷ 60 m³/h = 50 h. The adjusted production rate already reflects a 50-minute productive hour.'],
-        ['Rental days','50 h ÷ 8 h/day = 6.25 days, billed as 7 days. 7 × $400 = $2,800.'],
-        ['Operating charges','Fuel and maintenance = 50 × $25 = $1,250. Operator = 50 × $35 = $1,750.'],
-        ['Complete the cost','Add $600 mobilization and demobilization. Total $6,400, or $2.13/m³.']]),
+      worked('Course example · 3,000 m³ excavation', {rows:[
+        ['Operating hours','3,000 m³ ÷ 60 m³/h','50 h'],
+        ['Calculated duration','50 h ÷ 8 h/day','6.25 days'],
+        ['Billed days after rounding up','','7 days'],
+        ['Equipment rental','7 days × $400/day','$2,800'],
+        ['Fuel and maintenance','50 h × $25/h','$1,250'],
+        ['Operator','50 h × $35/h','$1,750'],
+        ['Mobilization and demobilization','','$600'],
+        ['Total equipment cost','$2,800 + $1,250 + $1,750 + $600','$6,400',true],
+        ['Cost per cubic meter','$6,400 ÷ 3,000 m³','$2.13/m³',true]
+      ]}),
       instrument('equipment')),
     topic('bid-leveling','Subcontractor cost estimation','Subcontract packages can account for a large share of construction cost. Define the scope and seek competitive quotes before leveling prices and allowing for subcontract-specific risks.',
       'An inclusive quote can have the highest sticker price and the lowest comparable total.',
@@ -69,7 +84,12 @@ export default {
         ['Check market reasonableness','Before award, compare the leveled quotes with historical unit rates or a quick estimate of what it would cost to perform the work in-house. This checks whether the comparable price is reasonable.'],
         ['Allow for subcontract risks','Review potential change orders, bonding requirements and subcontractor default. Include a risk allowance where needed. This allowance covers uncertainty. Bid-leveling allowances cover identifiable gaps in the quoted scope.']]),
       instrument('bids'),
-      prose('Selection for the course example','A totals $42,000 + $2,500 cleanup and disposal + $1,800 scissor lift rental = $46,300. B totals $44,500 + $1,800 lift = $46,300. C includes both items at $45,800. Its leveled bid is $500 below the other two.')),
+      worked('Selection for the course example', {context:'Bid C includes cleanup and scissor lift rental in its quoted price.', rows:[
+        ['Leveled bid A','$42,000 + $2,500 + $1,800','$46,300'],
+        ['Leveled bid B','$44,500 + $1,800','$46,300'],
+        ['Leveled bid C','','$45,800',true],
+        ['Saving vs. bid A or B','$46,300 − $45,800','$500']
+      ]})),
     topic('cost-builder','Final bid & Cost Builder','Bring equipment, the selected subcontract price, direct materials and in-house labor into the bid estimate. The course then applies general conditions, contingency and markup to arrive at the client price.',
       'Identify which costs belong in each layer and write down the base for every percentage. In the worked example, the overhead-and-profit markup is applied after contingency.',
       instrument('builder'),
@@ -79,7 +99,14 @@ export default {
         ['Add contingency','Set aside a buffer for unforeseen site conditions. The course illustrates 5–10% depending on design completeness. The worked example uses 5% of direct costs.'],
         ['Apply markup (overhead and profit)','Apply the chosen markup consistently to its stated cost base to establish the selling price. In the worked example the base is the direct subtotal plus contingency.']]),
       note('The worked example includes excavation equipment (including the operator) and the selected electrical subcontract. It gives no separate amounts for materials, other in-house labor or general conditions.'),
-      formula('Client bid price in the worked example','Bid','Direct subtotal + Contingency + Markup','Equipment of $6,400 plus subcontract C at $45,800 gives a direct subtotal of $52,200. Apply 5% to that subtotal for $2,610 of contingency. Apply 12% to $54,810 (subtotal plus contingency) for $6,577.20 of overhead and profit. The final client bid is $61,387.20.')),
+      formula('Client bid price','Bid','Direct subtotal + Contingency + Markup','The contingency rate applies to direct costs. The markup applies to the subtotal after contingency.'),
+      worked('Client bid price in the worked example', {rows:[
+        ['Direct subtotal','$6,400 + $45,800','$52,200'],
+        ['Contingency','$52,200 × 5%','$2,610'],
+        ['Subtotal after contingency','$52,200 + $2,610','$54,810'],
+        ['Overhead and profit','$54,810 × 12%','$6,577.20'],
+        ['Final bid','$54,810 + $6,577.20','$61,387.20',true]
+      ]})),
     topic('resources','Resource-based estimating','Build the estimate from the people, equipment, materials and schedules needed for specific tasks. Convert allocations to hours or quantities and price each at its applicable rate.',
       'Method choice depends on scope maturity, usable historical data and uncertainty.',
       flow('Build a resource estimate',[
@@ -92,13 +119,35 @@ export default {
         ['Analogous','Early planning with a comparable project','Start from a historical project and adjust for known differences.'],
         ['Parametric','Early planning with a reliable measured rate','Multiply a driver such as the number of pages by a rate based on past performance.'],
         ['Expert judgment and three-point estimating (PERT)','High uncertainty or technical risk','Ask experienced leads for optimistic, most likely and pessimistic values.']]),
-      table('Course examples · website redesign',['Method','Worked calculation','Result'],[
-        ['Bottom-up','Senior designer 24 h × $90/h; web developer 40 h × $80/h; QA specialist 10 h × $65/h','74 h; $2,160 + $3,200 + $650 = $6,010'],
-        ['Analogous','A junior developer spent 60 h at $70/h on a comparable five-page site. Add 20% to the effort for custom animations.','72 h × $70/h = $5,040'],
-        ['Parametric','History shows 14 h to build and test one custom page. Estimate six pages at that rate.','84 h × $80/h = $6,720'],
-        ['Three-point (PERT)','Database engineer at $110/h: 20 h for clean data, 32 h for minor format cleanup or 68 h to fix damaged legacy tables manually','36 h expected; $3,960 expected cost']]),
-      formula('PERT weighted effort','E','(O + 4M + P) ÷ 6','O, M and P are optimistic, most likely and pessimistic hours. (20 + 4 × 32 + 68) ÷ 6 = 36 h.'),
-      formula('PERT standard deviation','σ','(P − O) ÷ 6','(68 − 20) ÷ 6 = 8 h. At $110/h the course’s ±$880 represents one estimated standard deviation around expected cost. A coverage probability would require a distribution assumption.'),
+      worked('Course examples · website redesign',
+        {title:'Bottom-up', rows:[
+          ['Senior designer','24 h × $90/h','$2,160'],
+          ['Web developer','40 h × $80/h','$3,200'],
+          ['QA specialist','10 h × $65/h','$650'],
+          ['Total effort','24 h + 40 h + 10 h','74 h'],
+          ['Total estimate','$2,160 + $3,200 + $650','$6,010',true]
+        ]},
+        {title:'Analogous', context:'Use a junior developer’s work on a comparable five-page site as the baseline.', rows:[
+          ['Historical effort','','60 h'],
+          ['Extra effort for custom animations','','20%'],
+          ['Adjusted effort','60 h × 1.20','72 h'],
+          ['Estimated cost','72 h × $70/h','$5,040',true]
+        ]},
+        {title:'Parametric', context:'Use the historical build-and-test time per custom page.', rows:[
+          ['Estimated effort','6 pages × 14 h/page','84 h'],
+          ['Estimated cost','84 h × $80/h','$6,720',true]
+        ]},
+        {title:'Three-point (PERT)', context:'Estimate a database engineer’s time to migrate customer records.', rows:[
+          ['Optimistic · clean data','','20 h'],
+          ['Most likely · minor format cleanup','','32 h'],
+          ['Pessimistic · manual repairs to legacy tables','','68 h'],
+          ['Expected effort','(20 + 4 × 32 + 68) h ÷ 6','36 h'],
+          ['Effort standard deviation','(68 − 20) h ÷ 6','8 h'],
+          ['Expected cost','36 h × $110/h','$3,960',true],
+          ['Cost spread · one standard deviation','8 h × $110/h','±$880']
+        ]}),
+      formula('PERT weighted effort','E','(O + 4M + P) ÷ 6','O, M and P are the optimistic, most likely and pessimistic estimates in hours.'),
+      formula('PERT standard deviation','σ','(P − O) ÷ 6','The spread in the worked example is one estimated standard deviation around expected cost. Estimating the probability within that range requires a distribution assumption.'),
       instrument('pert')),
     topic('productivity','Productivity & efficiency','Productivity measures output per unit of input, such as concrete placed per labor hour. Efficiency or utilization is the share of paid time spent on direct work. Breaks, safety briefings, travel and waiting for materials reduce that share.',
       'Record the efficiency factor in the Basis of Estimate. Check whether a charge or adjustment already covers the same lost time or risk.',
@@ -140,8 +189,14 @@ export default {
       formula('Overhead allocated to the project','Overhead','Project allocation base × Rate','Use the same kind of base at project and organization level. Multiply a dollar base by the rate as a decimal, or an hours base by the dollars-per-hour rate.'),
       table('Course example · annual G&A',['Pool component','Forecast'],[
         ['Executive and management salaries','$450,000'],['Central HR, accounting, legal and IT','$300,000'],['HQ rent, utilities and insurance','$180,000'],['Audits, licensing and marketing','$70,000'],['G&A pool','$1,000,000']]),
-      prose('Project Alpha','Forecast annual TCI = $6.5m direct + $1.5m field = $8m. The rate is $1m ÷ $8m = 12.5%. For Alpha, $800,000 direct + $200,000 field = $1m TCI. Allocate $125,000 of G&A for a $1,125,000 break-even estimate before profit.',
-        'The course also cites a $2m forecast to illustrate the concept of establishing a corporate pool. The worked Project Alpha calculation uses the $1m pool shown here.'),
+      worked('Project Alpha', {context:'Add direct costs and field overhead to get total cost input (TCI). The break-even estimate includes corporate G&A before profit.', rows:[
+        ['Forecast annual TCI','$6,500,000 + $1,500,000','$8,000,000'],
+        ['Corporate G&A rate','$1,000,000 ÷ $8,000,000','12.5%'],
+        ['Project Alpha TCI','$800,000 + $200,000','$1,000,000'],
+        ['G&A allocated to Alpha','$1,000,000 × 12.5%','$125,000'],
+        ['Break-even estimate','$1,000,000 + $125,000','$1,125,000',true]
+      ]}),
+      note('The separate $2 million forecast in the course illustrates how to establish a corporate pool. The Project Alpha example uses the pool in the table above.'),
       instrument('overhead')),
     topic('support','Project support costs','Shared services support several work packages and are typically pooled as indirect costs. Before award, forecast these costs using a defined method because actual expenditure is still unknown.',
       'Use the cost breakdown structure and tender rules to establish where each shared expense belongs.',
