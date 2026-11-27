@@ -61,10 +61,10 @@ function renderPlot(
 ) {
   const left = compact ? 58 : 72,
     right = compact ? 313 : 625,
-    top = 23,
-    bottom = compact ? 197 : 276;
+    top = 38,
+    bottom = compact ? 212 : 291;
   const width = compact ? 330 : 658,
-    height = compact ? 249 : 335;
+    height = compact ? 264 : 350;
   const X = (x) => left + ((x - xmin) / (xmax - xmin)) * (right - left);
   const Y = (y) => bottom - ((y - ymin) / (ymax - ymin)) * (bottom - top);
   const ticks = Array.from({ length: 5 }, (_, i) => i / 4);
@@ -72,7 +72,7 @@ function renderPlot(
     .map((t) => {
       const y = ymin + (ymax - ymin) * t;
       return `<path class="grid-line" d="M${left} ${Y(y)}H${right}"/>
-      <text x="${left - 7}" y="${Y(y) + 4}" text-anchor="end">${esc(yformat(y))}</text>`;
+      <text class="y-axis-tick" x="${left - 7}" y="${Y(y) + 4}" text-anchor="end">${esc(yformat(y))}</text>`;
     })
     .join('');
   const xgrid = (compact ? [0, 0.5, 1] : ticks)
@@ -99,10 +99,11 @@ function renderPlot(
   const cross = highlight
     ? `<path class="guide" d="M${left} ${Y(highlight[1])}H${X(highlight[0])}V${bottom}"/>`
     : '';
-  return `<svg class="plot ${compact ? 'compact-plot' : 'wide-plot'}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(title)}"><title>${esc(title)}</title><desc>${esc(desc)}</desc>${grid}${xgrid}
+  return `<svg class="plot ${compact ? 'compact-plot' : 'wide-plot'}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(title)}"><title>${esc(title)}</title><desc>${esc(desc)}</desc>
+    <text class="axis-title y-axis-title" x="${left}" y="17">${esc(ylabel)}</text>
+    ${grid}${xgrid}
     <path class="axis" d="M${left} ${top}V${bottom}H${right}"/>${errors}${traces}${cross}${dots}
-    <text class="axis-title" x="${(left + right) / 2}" y="${height - 8}" text-anchor="middle">${esc(xlabel)}</text>
-    <text class="axis-title" x="13" y="${(top + bottom) / 2}" text-anchor="middle" transform="rotate(-90 13 ${(top + bottom) / 2})">${esc(ylabel)}</text></svg>`;
+    <text class="axis-title" x="${(left + right) / 2}" y="${height - 8}" text-anchor="middle">${esc(xlabel)}</text></svg>`;
 }
 
 export const plot = (config) => renderPlot(false, config) + renderPlot(true, config);

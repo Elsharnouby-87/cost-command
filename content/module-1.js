@@ -259,37 +259,56 @@ export default {
     topic(
       'regression',
       'Regression analysis',
-      'Using the same ten months of labor hours and overhead, ask how the cost line changes when every month counts. High–low uses two months. Least-squares regression uses all ten to find the line that minimizes the sum of the squared differences between recorded and fitted costs.',
-      'Economic plausibility, fit and confidence help judge whether the line is useful. Restrict predictions to the observed activity range.',
+      'You expect 3,000 labor hours next month. How much overhead should you budget? You have ten months of records. Regression uses those records to draw a line that gives you a cost estimate for a given number of hours.',
+      'Read the estimate from the line at the hours you expect. Use the line within the range of hours you observed, and check whether the relationship makes sense for the work.',
       cards('How to read the graph', [
         [
-          'Dots and residuals',
-          'Each dot is one month’s actual overhead and labor hours. The vertical gap from the dot to the fitted line is the residual. It tells you how far the estimate missed that month’s actual cost.',
+          'A dot is one month',
+          'Go across to find how many hours people worked. Go up to find that month’s actual overhead.',
         ],
         [
-          'Slope and intercept',
-          'The slope gives the cost the model adds for each extra labor hour. The intercept is where the line would start at zero hours. Zero lies outside the observed range of 1,000–4,000 h.',
+          'The line gives an estimate',
+          'At any number of hours on the chart, the solid line gives the regression estimate. It uses all ten months. The dashed high–low line uses only the busiest and quietest months.',
+        ],
+        [
+          'The gap tells you how far off',
+          'Compare a dot with the solid line at the same hours. Actual cost minus estimated cost is the residual. A dot above the line means the actual cost was higher than the estimate.',
         ],
       ]),
       formula(
         'Course regression line',
         'Y',
         '39,502 + 8.72X',
-        'Y is estimated overhead in dollars. X is labor hours. The fitted fixed component is $39,502, and each extra hour adds about $8.72 within the modeled range.',
+        'Start with $39,502 for the fixed part (the intercept). Add about $8.72 for every labor hour (the slope). X is the number of labor hours, and Y is the estimated overhead in dollars.',
       ),
+      worked('Try it at 3,000 labor hours', {
+        context:
+          'Use the rounded equation above and compare with April’s actual cost. The chart uses more decimal places, so its estimate is slightly different.',
+        rows: [
+          ['Fixed part of the estimate', '', '$39,502'],
+          ['Cost that varies with hours', '3,000 h × $8.72/h', '$26,160'],
+          ['Estimated overhead', '$39,502 + $26,160', '$65,662', true],
+          ['Actual overhead in April', '', '$70,000'],
+          ['Residual · actual minus estimate', '$70,000 − $65,662', '$4,338'],
+        ],
+      }),
       instrument('regression'),
-      cards('Is the line useful?', [
+      prose(
+        'How does regression choose the line?',
+        'For each possible line, measure the vertical gap to each dot. Square each gap and add the squares. Regression picks the line with the smallest total. That is what least squares means.',
+      ),
+      cards('Three checks before you use the line', [
         [
           'Economic plausibility',
-          'There should be an operational reason for the driver and cost to move together. In the example, a link between labor hours and overhead is plausible.',
+          'Does the link make sense for the work? If more labor hours come with more support work, higher overhead is plausible. Use the line within the 1,000–4,000 hours observed here. The intercept is the line’s starting point at zero hours, outside that range.',
         ],
         [
           'Degree of fit',
-          'R² describes how much of the variation in overhead the line explains in the sample. Here R² is about 0.64, or 64%. That describes how closely the model fits these data.',
+          'How closely does the line follow the data? R² is about 0.64 here. The fitted line accounts for about 64% of the variation in overhead across the ten months.',
         ],
         [
           'Confidence',
-          'A standard error measures the uncertainty in an estimated coefficient. Divide the slope by its own standard error to get the slope’s t-statistic, about 3.79 here. Do the same separately for the intercept. In this example, the course uses a t-statistic above 2 as a classroom check.',
+          'How uncertain are the slope and intercept? Each has a standard error that measures its uncertainty. Divide each estimate by its own standard error to get its t-statistic. The slope’s is about 3.79. The course uses a value above 2 as a classroom check in this example.',
         ],
       ]),
       prose(

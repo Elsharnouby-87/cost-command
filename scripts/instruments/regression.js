@@ -12,18 +12,23 @@ export function renderRegression() {
     `<div data-regression>
     <div class="regression-plot"></div>
     <div class="reg-tools">
-      <label><input type="checkbox" name="residuals" checked> Show residuals</label>
-      <label>Forecast activity <input type="number" name="forecast" value="${DEFAULT_FORECAST}" min="0" max="1000000000000" step="any"></label>
+      <label><input type="checkbox" name="residuals" checked> Show gaps (residuals)</label>
+      <label>Activity to estimate <input type="number" name="forecast" value="${DEFAULT_FORECAST}" min="0" max="1000000000000" step="any"></label>
     </div>
     <p class="reg-forecast" aria-live="polite"></p>
     <div class="reg-metrics" aria-live="polite"></div>
+    <details class="data-tools">
+      <summary>Fit statistics and high–low results</summary>
+      <div class="reg-fit-metrics" aria-live="polite"></div>
+      <p>If several observations share the highest or lowest activity, high–low uses their average cost at that activity.</p>
+    </details>
     <details class="data-tools"><summary>Edit data or use CSV</summary>
       <p>Use two nonnegative numeric columns (activity, cost) and 2–${MAX_OBSERVATIONS} rows. Imported data stays in your browser.</p>
       <div class="button-row"><button type="button" data-reg="reset">Reset course data</button><button type="button" data-reg="add">Add observation</button><button type="button" data-reg="export">Export CSV</button><label class="upload">Import CSV<input type="file" accept=".csv,.tsv,text/csv,text/tab-separated-values" name="csv"></label></div>
       <p class="reg-message" role="status"></p>
       <div class="editable-wrap"><table><thead><tr><th scope="col">Observation</th><th scope="col">Activity</th><th scope="col">Cost ($)</th><th scope="col">Remove</th></tr></thead><tbody></tbody></table></div>
     </details></div>`,
-    'XYZ Company source observations · overhead cost versus labor hours.',
+    'The solid line uses all observations. The dashed line uses the lowest and highest activity levels.',
   );
 }
 
@@ -38,6 +43,7 @@ export function mountRegression(element) {
   const message = element.querySelector('.reg-message');
   const plotBox = element.querySelector('.regression-plot');
   const results = element.querySelector('.reg-metrics');
+  const fitResults = element.querySelector('.reg-fit-metrics');
   const forecastText = element.querySelector('.reg-forecast');
   forecast.value = regressionSession.forecast;
   residuals.checked = regressionSession.residuals;
@@ -54,6 +60,7 @@ export function mountRegression(element) {
       plotBox.textContent = 'Enter at least two complete observations with distinct activity values.';
       forecastText.textContent = '';
       results.innerHTML = '';
+      fitResults.innerHTML = '';
       return;
     }
     const { min, max, predict, slope, intercept, r2, t, highLowSlope, highLowIntercept } = model;
@@ -98,8 +105,10 @@ export function mountRegression(element) {
         ...(residuals.checked ? [['muted', 'Residuals']] : []),
       ]);
     results.innerHTML = metrics([
-      ['Regression slope', usd(slope, 2)],
-      ['Regression intercept', usd(intercept, 2)],
+      [source ? 'Added cost per labor hour (slope)' : 'Added cost per activity unit (slope)', usd(slope, 2)],
+      ['Estimated fixed cost (intercept)', usd(intercept, 2)],
+    ]);
+    fitResults.innerHTML = metrics([
       ['R²', Number.isFinite(r2) ? num(r2, 3) : 'Undefined for constant cost'],
       ['Slope t-statistic', num(t)],
       ['High–low slope', usd(highLowSlope, 2)],
@@ -108,10 +117,8 @@ export function mountRegression(element) {
     const x = forecast.valueAsNumber;
     forecastText.textContent =
       x >= min && x <= max
-        ? `At ${num(x)} activity units: regression ${usd(predict(x), 2)} · high–low ${usd(highLow(x), 2)}.`
+        ? `At ${num(x)} ${source ? 'labor hours' : 'activity units'}: regression ${usd(predict(x), 2)} · high–low ${usd(highLow(x), 2)}.`
         : `Enter an activity from ${num(min)} to ${num(max)} to forecast within the observations.`;
-    forecastText.textContent +=
-      ' If activity extrema are tied, the high–low line uses mean cost at each tied extremum.';
   }
   function renderRows() {
     tbody.innerHTML = rows

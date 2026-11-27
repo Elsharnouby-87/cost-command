@@ -59,7 +59,15 @@ def verify_layout(page, route, width):
         .map(([text])=>text),
       equations: [...document.querySelectorAll('.lesson .equation')]
         .filter(el=>el.scrollWidth>el.clientWidth+1)
-        .map(el=>el.getAttribute('aria-label'))
+        .map(el=>el.getAttribute('aria-label')),
+      plotLabelCollisions: [...document.querySelectorAll('.plot')]
+        .filter(plot=>plot.getBoundingClientRect().width)
+        .filter(plot=>{
+          const label=plot.querySelector('.y-axis-title')?.getBoundingClientRect();
+          const ticks=[...plot.querySelectorAll('.y-axis-tick')];
+          return !label || !ticks.length || ticks.some(tick=>tick.getBoundingClientRect().top<=label.bottom);
+        })
+        .map(plot=>plot.getAttribute('aria-label'))
     })""")
     assert abs(checks['document']-checks['viewport'])<=1, (route,width,checks)
     assert len(checks['ids'])==len(set(checks['ids'])), (route,checks['ids'])
@@ -67,6 +75,7 @@ def verify_layout(page, route, width):
     assert checks['main']==1 and checks['views']==(route in TOPICS), (route,checks['views'])
     assert not checks['outside'], (route,width,checks['outside'])
     assert not checks['equations'], (route,width,checks['equations'])
+    assert not checks['plotLabelCollisions'], (route,width,checks['plotLabelCollisions'])
 
 
 def exercise_ui(page,url):
@@ -105,14 +114,23 @@ def exercise_ui(page,url):
     open_route(page,url,'regression')
     headings=page.locator('article h2').all_text_contents()
     assert headings.index('How to read the graph') < headings.index('Course regression line')
+    assert headings.index('Course regression line') < headings.index('Try it at 3,000 labor hours')
     assert page.locator('.formula-block > p + .equation').count()==1
+    expect(page.locator('.calculation-total')).to_contain_text('$65,662')
+    expect(page.locator('.worked-example')).to_contain_text('$4,338')
+    expect(page.locator('.reg-forecast')).to_contain_text('$65,669.78')
     assert '$8.72' in page.locator('.reg-metrics').inner_text()
+    fit_metrics=page.locator('.reg-fit-metrics')
+    expect(fit_metrics).not_to_be_visible()
+    page.get_by_text('Fit statistics and high–low results',exact=True).click()
+    expect(fit_metrics).to_contain_text('0.643')
+    expect(fit_metrics).to_contain_text('3.79')
     assert page.locator('.plot:visible .residual').count()==10
     page.locator('[name="residuals"]').uncheck()
     assert page.locator('.plot:visible .residual').count()==0
     page.locator('[name="forecast"]').fill('5000')
     assert 'within the observations' in page.locator('.reg-forecast').inner_text()
-    page.locator('.data-tools summary').click()
+    page.get_by_text('Edit data or use CSV',exact=True).click()
     page.locator('[name="csv"]').set_input_files({'name':'observations.csv','mimeType':'text/csv','buffer':b'activity,cost\n1,100\n2,200\n3,300'})
     page.get_by_text('3 observations imported.').wait_for()
     assert '$100.00' in page.locator('.reg-metrics').inner_text()
