@@ -149,10 +149,27 @@ export default {
       formula('PERT weighted effort','E','(O + 4M + P) ÷ 6','O, M and P are the optimistic, most likely and pessimistic estimates in hours.'),
       formula('PERT standard deviation','σ','(P − O) ÷ 6','The spread in the worked example is one estimated standard deviation around expected cost. Estimating the probability within that range requires a distribution assumption.'),
       instrument('pert')),
-    topic('productivity','Productivity & efficiency','Productivity measures output per unit of input, such as concrete placed per labor hour. Efficiency or utilization is the share of paid time spent on direct work. Breaks, safety briefings, travel and waiting for materials reduce that share.',
-      'Record the efficiency factor in the Basis of Estimate. Check whether a charge or adjustment already covers the same lost time or risk.',
-      formula('Adjusted paid hours','H','Base productive hours ÷ Efficiency fraction','Use a decimal efficiency greater than zero and no greater than one. The course illustrates 6.5–7.0 productive hours in an 8-hour shift, or about 81–88%.'),
+    topic('productivity','Productivity & efficiency','You pay a crew for the whole shift. Part of that shift goes into breaks, briefings, moving between work areas or waiting for materials. The estimate needs enough paid time to deliver the hours of actual work the job requires.',
+      'Estimate the direct work hours first. Then adjust them for the share of paid time the crew spends on direct work. Record what the adjustment covers in the Basis of Estimate.',
+      worked('Start with an eight-hour shift', {context:'In this example, one hour goes to breaks and site delays.', rows:[
+        ['Paid shift','','8 h'],
+        ['Time away from direct work','','1 h'],
+        ['Time available for direct work','8 h − 1 h','7 h'],
+        ['Efficiency factor','7 h ÷ 8 h','0.875 (87.5%)',true]
+      ]}),
+      cards('What each term means',[
+        ['Productivity','How much the crew produces for the time put in, such as cubic meters of concrete placed per labor hour.'],
+        ['Base hours','How many hours of direct work the job needs at the planned productivity rate. Divide the work quantity by output per productive hour.'],
+        ['Efficiency factor','The share of paid time spent on direct work, also called utilization. In this example, every paid hour delivers 0.875 hours of direct work.']]),
+      prose('Why divide by efficiency?','Multiplying paid hours by the efficiency factor tells you how many hours of direct work you get. When you start with the direct work hours the job needs, divide to work backward to the paid hours you must budget.'),
+      formula('Adjusted paid hours','Paid hours','Base hours ÷ Efficiency factor','Enter efficiency as a decimal between zero and one, including one for 100% efficiency.'),
+      worked('Worked example · a job that needs 14 hours of direct work', {context:'Use the same shift efficiency. The result is two paid eight-hour shifts at seven productive hours each.', rows:[
+        ['Base hours','','14 h'],
+        ['Efficiency factor','','0.875'],
+        ['Paid hours to budget','14 h ÷ 0.875','16 h',true]
+      ]}),
       instrument('productivity'),
+      prose('Adjust for the job conditions','Before award, site details and the final design may still be incomplete. Start from a standard crew rate based on comparable jobs. The course illustrates 6.5–7.0 productive hours out of eight paid hours, or about 81–88% utilization.'),
       table('Source adjustment examples',['Factor','Impact described in the course'],[
         ['Learning curve','Repetition can improve the rate after an initially slower period.'],
         ['Overtime & fatigue','5–25% loss on extended hours. The example describes diminishing returns after 2–3 weeks at 50–60+ hours per week.'],
@@ -161,7 +178,7 @@ export default {
         ['Shift work','5–15% penalty in examples of night or split shifts with less supervision or greater fatigue.']]),
       flow('Document the productivity assumptions',[
         ['Start with a historical crew rate','Use actual performance on comparable work as the standard crew rate. In pre-award, adjust it for expected site and design conditions that differ from that baseline.'],
-        ['Locate nonproductive time','State whether toolbox talks, PPE and clearance time are built into the labor rate or included through the efficiency factor. This defines the direct working time, or wrench time, assumed in the estimate.'],
+        ['Locate nonproductive time','State whether toolbox talks, PPE and clearance time are built into the labor rate or included through the efficiency factor. This defines the direct working time, or wrench time, assumed in the estimate. Before adjusting, check which time losses the historical rate already includes.'],
         ['Count an effect once','If the productivity allowance already covers a weather impact, adding contingency for that same impact duplicates it.'],
         ['Record the Basis of Estimate','Write down the exact formula and the assumptions behind the rate and factor so reviewers and post-award project controls can reconstruct the estimate.']]),
       note('The course’s ranges illustrate adjustments. The printed learning-curve percentage is ambiguous, so the example here describes the effect qualitatively.')),
