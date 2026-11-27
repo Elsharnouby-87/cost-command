@@ -7,6 +7,7 @@ import {
   Scene,
   SRGBColorSpace,
   Vector2,
+  Vector3,
   WebGLRenderer,
 } from './vendor/three.module.min.js';
 import { models } from './scene-models.js';
@@ -40,12 +41,28 @@ export function mountScene3D(host, context, kind, onFallback, onPick) {
   let started = 0;
   let frame = 0;
   let visible = false;
+  const baseTarget = new Vector3(...model.target);
+  const basePosition = new Vector3(...model.camera);
+  let fromTarget = baseTarget.clone(), toTarget = baseTarget.clone();
+  let fromZoom = 1, toZoom = 1;
+  const viewTarget = baseTarget.clone();
+  function updateCamera(progress) {
+    if (!model.focusPoint) return;
+    const eased = progress*progress*(3-2*progress);
+    viewTarget.lerpVectors(fromTarget,toTarget,eased);
+    camera.position.copy(basePosition).add(viewTarget).sub(baseTarget);
+    camera.lookAt(viewTarget);
+    camera.zoom = fromZoom+(toZoom-fromZoom)*eased;
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+  }
 
   function render(now) {
     frame = 0;
     const progress = reducedMotion.matches || !started ? 1 : Math.min((now - started) / 950, 1);
     try {
       model.update(state, progress);
+      updateCamera(progress);
       renderer.render(stage, camera);
     } catch {
       onFallback();
@@ -88,8 +105,9 @@ export function mountScene3D(host, context, kind, onFallback, onPick) {
     ray.setFromCamera(pointer, camera);
     for (const hit of ray.intersectObjects(model.picks, true)) {
       let part = hit.object;
+      if (!part.visible) continue;
       while (part && !part.userData.asset) part = part.parent;
-      if (part) return onPick(part.userData.asset);
+      if (part?.visible) return onPick(part.userData.asset);
     }
   }
 
@@ -118,6 +136,13 @@ export function mountScene3D(host, context, kind, onFallback, onPick) {
 
   return {
     show(next, animate) {
+      if (model.focusPoint) {
+        fromTarget = viewTarget.clone();
+        fromZoom = camera.zoom;
+        const point = model.focusPoint(next);
+        toTarget = point ? new Vector3(...point) : baseTarget.clone();
+        toZoom = point ? 2.15 : 1;
+      }
       state = next;
       started = animate && !reducedMotion.matches ? performance.now() : 0;
       requestFrame();
