@@ -14,9 +14,10 @@ GitHub Pages serves the root of `main` directly. Assets use relative URLs and le
 
 ## Layout
 
-- `content/` contains the topic sequence, lesson blocks and glossary.
-- `scripts/` contains routing, worksheet mathematics, instruments and chart rendering.
-- `styles/` contains the shell, responsive layouts and lesson styling.
+- `content/` contains the lesson blocks, glossary and shared example data.
+- `scripts/app.js` handles page startup and view changes. `course.js` defines the route map, `course-view.js` renders lessons and overviews, and `reference-dialog.js` runs the study tools.
+- `scripts/math.js` runs the worksheet calculations. `scripts/visuals.js` renders shared charts, tables and equations. The activity-specific rendering and browser state live in `scripts/instruments/`.
+- `styles/site.css` contains the site shell and loads the lesson, instrument and Cost Builder styles.
 - `assets/` contains the local branding and conceptual industrial scenes.
 - Cost Builder loads its 3D model when the viewer approaches the viewport. Its local Three.js dependency is licensed under MIT in `scripts/vendor/`. A static preview and the same cost controls are available without WebGL 2. Motion follows the system preference.
 

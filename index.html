@@ -1,43 +1,64 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="An independent visual guide to cost management, cost estimating, and risk and contingency assessment.">
-  <meta name="theme-color" content="#071c2d">
-  <title>COST COMMAND — Engineering the Economics</title>
-  <link rel="icon" href="./assets/branding/mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles/site.css">
-  <script type="module" src="./scripts/app.js"></script>
-</head>
-<body>
-  <a class="skip" href="#content">Skip to content</a>
-  <header class="site-header">
-    <div class="shell masthead">
-      <a class="brand" href="#home">
-        <img src="./assets/branding/mark.svg" width="40" height="40" alt="">
-        <span><strong>COST COMMAND</strong><small>Engineering the Economics.</small></span>
-      </a>
-      <button class="utility" aria-label="Search course" type="button" data-open="search">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
-        <span>Search course</span>
-      </button>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="An independent visual guide to cost management, cost estimating, and risk and contingency assessment."
+    />
+    <meta name="theme-color" content="#071c2d" />
+    <title>COST COMMAND — Engineering the Economics</title>
+    <link rel="icon" href="./assets/branding/mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./styles/site.css" />
+    <script type="module" src="./scripts/app.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <header class="site-header">
+      <div class="shell masthead">
+        <a class="brand" href="#home">
+          <img src="./assets/branding/mark.svg" width="40" height="40" alt="" />
+          <span><strong>COST COMMAND</strong><small>Engineering the Economics.</small></span>
+        </a>
+        <button class="utility" aria-label="Search course" type="button" data-open="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <circle cx="10.5" cy="10.5" r="6.5" />
+            <path d="m16 16 4 4" />
+          </svg>
+          <span>Search course</span>
+        </button>
+      </div>
+    </header>
+    <div class="course-bar">
+      <div class="shell course-bar-inner">
+        <nav aria-label="Course modules" id="modules"></nav>
+        <div class="references">
+          <button data-open="glossary" type="button">Glossary</button
+          ><button data-open="formula" type="button">Formulas</button>
+        </div>
+      </div>
     </div>
-  </header>
-  <div class="course-bar">
-    <div class="shell course-bar-inner">
-      <nav aria-label="Course modules" id="modules"></nav>
-      <div class="references"><button data-open="glossary" type="button">Glossary</button><button data-open="formula" type="button">Formulas</button></div>
-    </div>
-  </div>
-  <main id="content" tabindex="-1"></main>
-  <noscript><p class="shell">Enable JavaScript to open the lessons and run the course calculations in your browser.</p></noscript>
-  <footer class="site-footer"><div class="shell"><span>COST COMMAND</span><span>Independent study guide based on ESLSCA Executive Education course material.</span></div></footer>
-  <dialog id="reference-dialog" aria-labelledby="dialog-title">
-    <header><h2 id="dialog-title"></h2><button type="button" id="close-dialog" aria-label="Close">×</button></header>
-    <label for="search-field" id="search-label"></label>
-    <input type="search" id="search-field" autocomplete="off">
-    <div id="search-results" aria-live="polite"></div>
-  </dialog>
-</body>
+    <main id="content" tabindex="-1"></main>
+    <noscript
+      ><p class="shell">
+        Enable JavaScript to open the lessons and run the course calculations in your browser.
+      </p></noscript
+    >
+    <footer class="site-footer">
+      <div class="shell">
+        <span>COST COMMAND</span
+        ><span>Independent study guide based on ESLSCA Executive Education course material.</span>
+      </div>
+    </footer>
+    <dialog id="reference-dialog" aria-labelledby="dialog-title">
+      <header>
+        <h2 id="dialog-title"></h2>
+        <button type="button" id="close-dialog" aria-label="Close">×</button>
+      </header>
+      <label for="search-field" id="search-label"></label>
+      <input type="search" id="search-field" autocomplete="off" />
+      <div id="search-results" aria-live="polite"></div>
+    </dialog>
+  </body>
 </html>

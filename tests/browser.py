@@ -124,6 +124,24 @@ def exercise_ui(page,url):
     page.get_by_role('button',name='Remove observation 4').click()
     page.locator('[data-reg="reset"]').click()
     assert page.locator('.editable-wrap tbody tr').count()==10
+    # An import that finishes after reset must not replace the restored data.
+    page.evaluate("""() => {
+      const csvText = File.prototype.text;
+      File.prototype.text = function () {
+        File.prototype.text = csvText;
+        return new Promise(resolve => {
+          window.finishImport = async () => resolve(await csvText.call(this));
+        });
+      };
+    }""")
+    page.locator('[name="csv"]').set_input_files({
+        'name':'late.csv','mimeType':'text/csv','buffer':b'1,100\n2,200',
+    })
+    page.wait_for_function('typeof window.finishImport === "function"')
+    page.locator('[data-reg="reset"]').click()
+    page.evaluate('window.finishImport()')
+    assert page.locator('.editable-wrap tbody tr').count()==10
+    expect(page.locator('.reg-message')).to_have_text('Course observations restored.')
 
     open_route(page,url,'matrix')
     assert page.locator('.risk-grid button').count()==25
