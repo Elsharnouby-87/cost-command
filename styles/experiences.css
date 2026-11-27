@@ -554,3 +554,22 @@
     animation: none;
   }
 }
+
+/* CP02 refinery learning controls */
+.refinery-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end;margin:12px 0}
+.refinery-tools button{min-height:44px;border:1px solid #b5cecf;border-radius:8px;background:#e9f5f2;color:#124b57;font-weight:700;padding:8px 12px}
+.refinery-tools button[aria-pressed=true]{background:#173448;color:white}
+[data-classification] .visual-controls button:disabled{opacity:.45;cursor:not-allowed}
+.refinery-cost-demo{margin-top:18px;padding:clamp(12px,3vw,22px);border:1px solid #cddfdf;border-radius:12px;background:#f3f9f8}
+.refinery-cost-demo label{display:block;margin:14px 0}
+.refinery-cost-demo input{display:block;width:100%;accent-color:#096859}
+.refinery-cost-track{display:flex;height:22px;border-radius:6px;overflow:hidden;background:#dce7e8}
+.refinery-cost-track [data-fixed]{background:#407397}
+.refinery-cost-track [data-variable]{background:#107f76}
+.refinery-cost-values{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.refinery-cost-values div{padding:10px 6px;background:white;border:1px solid #dbe5e7;border-radius:7px;min-width:0}
+.refinery-cost-values small,.refinery-cost-values strong{display:block;overflow-wrap:anywhere}
+.refinery-cost-values small{color:#526575;font-size:12px}
+.refinery-cost-values strong{font-size:clamp(13px,2vw,19px);font-variant-numeric:tabular-nums}
+.refinery-cost-demo a{display:inline-block;margin-top:10px;color:#096859;font-weight:700;text-decoration:underline}
+@media(max-width:620px){.refinery-tools,.refinery-cost-values{grid-template-columns:repeat(2,minmax(0,1fr))}.refinery-tools button{grid-column:1/-1}}
