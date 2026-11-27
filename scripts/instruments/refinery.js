@@ -86,7 +86,7 @@ export function renderRefinery() {
     <div class="refinery-tools">
     <label>Classification lens <select></select></label>
     <label>Explore across assets <select data-filter><option value="all">All assets</option><option value="behavior">Cost behavior</option><option value="trace">Traceability</option><option value="function">Function</option><option value="nature">Nature</option><option value="product">Product or period</option><option value="accounting">Accounting period</option><option value="normality">Normality</option><option value="control">Controllability</option><option value="timing">Timing</option></select></label>
-    <button type="button" data-focus aria-pressed="false">Focus selected asset</button>
+    <button type="button" data-focus aria-pressed="false">Focus selected asset</button><button type="button" data-flow>Trace illustrative pipe route</button>
     </div>
     <p data-filter-summary aria-live="polite"></p>
     <div class="classification-result visual-readout" aria-live="polite"></div>
@@ -111,6 +111,8 @@ export function mountRefinery(element) {
   const focus = element.querySelector('[data-focus]');
   const hours = element.querySelector('[data-hours]');
   let focused = false;
+  let traceFlow = false;
+  const flow = element.querySelector("[data-flow]");
   const money = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
   function updateCost() {
     const x = hours.valueAsNumber;
@@ -150,7 +152,7 @@ export function mountRefinery(element) {
     if (keys.includes(previousLens)) select.value = previousLens;
     buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.asset === id)));
     stageLabel.textContent = `${current.name} · ${Object.keys(current.lenses).length} classification lenses`;
-    scene.show({ asset: id, focused, matches: assets.filter(a=>filter.value==='all'||a.lenses[filter.value]).map(a=>a.id) }, animate);
+    scene.show({ asset: id, focused, traceFlow, matches: assets.filter(a=>filter.value==='all'||a.lenses[filter.value]).map(a=>a.id) }, animate);
     showLens();
   }
 
@@ -160,7 +162,14 @@ export function mountRefinery(element) {
     const matching=assets.filter(a=>filter.value==='all'||a.lenses[filter.value]);
     buttons.forEach(b=>{b.disabled=!matching.some(a=>a.id===b.dataset.asset);});
     element.querySelector('[data-filter-summary]').textContent=matching.length+' of '+assets.length+' assets have an example for this lens.';
-    chooseAsset(matching.some(a=>a.id===current.id)?current.id:matching[0].id);
+    if (matching.length) chooseAsset(matching.some(a=>a.id===current.id)?current.id:matching[0].id);
+  });
+  flow.addEventListener('click',()=>{
+    traceFlow=true;
+    focused=false;
+    focus.setAttribute('aria-pressed','false');
+    focus.textContent='Focus selected asset';
+    chooseAsset(current.id);
   });
   focus.addEventListener('click',()=>{
     focused=!focused;
