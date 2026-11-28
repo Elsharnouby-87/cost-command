@@ -580,7 +580,8 @@
 .refinery-items button{display:flex;align-items:center;gap:8px;min-width:0;line-height:1.35}
 .refinery-items button span{font-size:22px;flex:none}
 .refinery-items button:last-child{grid-column:1/-1}
-.refinery-view-actions{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.refinery-view-actions{display:none;gap:8px;flex-wrap:wrap;margin:8px 0}
+.visual-stage:has([data-scene-status='live']) + .refinery-view-actions{display:flex}
 .refinery-view-actions button{flex:1;min-height:44px;border:1px solid #b5cecf;border-radius:8px;background:#e9f5f2;color:#124b57;font-weight:700;padding:8px}
 .refinery-view-actions button[aria-pressed=true]{background:#173448;color:white}
 .refinery-learning [data-explanation]{padding:14px;background:#f2f8f7;border:1px solid #d4e4e4;border-radius:10px}
@@ -591,7 +592,6 @@
 .refinery-node strong{font-size:12px;line-height:1.35}
 .refinery-arrow{color:#16776c;font-size:18px}
 .refinery-diagram[data-kind=welding] .refinery-node:nth-child(3) span{color:#a65a32}
-.refinery-diagram[data-kind=office] .refinery-arrow:last-of-type{transform:rotate(180deg)}
 .refinery-compare{margin-top:14px;border:1px solid #cddfdf;border-radius:8px;padding:10px}
 .refinery-compare summary{cursor:pointer;font-weight:700;color:#124b57;padding:6px}
 .refinery-compare section{padding:10px 6px;border-top:1px solid #dbe5e7}

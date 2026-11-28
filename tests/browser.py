@@ -274,9 +274,13 @@ def exercise_ui(page,url):
     open_route(page,url,'dna')
     page.get_by_role('button',name='Generator and fuel').click()
     assert 'Semi-variable' in page.locator('.classification-result').inner_text()
-    page.get_by_label('Classification lens').select_option('trace')
     expect(page.locator('.classification-result')).to_contain_text('Direct if dedicated')
-    assert 'Semi-variable' not in page.locator('.classification-result').inner_text()
+    assert page.locator('.refinery-arrow').all_text_contents()==['+','=']
+    page.get_by_role('button',name='Head office').click()
+    assert page.locator('.refinery-arrow').all_text_contents()==['←','→']
+    expect(page.locator('.classification-result')).to_contain_text('Indirect')
+    page.get_by_text('Compare classifications across all items',exact=True).click()
+    expect(page.locator('[data-compare]')).to_contain_text('Semi-variable')
     page.set_viewport_size({'width':390,'height':844})
     open_route(page,url,'resources')
     examples=page.locator('.worked-example')
@@ -351,6 +355,10 @@ def exercise_builder_fallback(browser,url):
         scene.scroll_into_view_if_needed()
         expect(scene).to_have_attribute('data-scene-status','fallback')
         assert any(req.endswith(f'/assets/graphics/{kind}-study.webp') for req in requests),kind
+        if kind=='refinery':
+            expect(page.locator('.refinery-view-actions')).to_be_hidden()
+            page.get_by_role('button',name='Generator and fuel').tap()
+            expect(page.locator('.classification-result')).to_contain_text('Semi-variable')
     page.locator('[data-case="2"]').tap()
     expect(page.locator('.funding-outcome')).to_contain_text('$49,560')
     assert not any('/scripts/vendor/' in req for req in requests)
